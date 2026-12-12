@@ -21,7 +21,7 @@
     "ejs-mate": "^4.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
-    "helmet": "^8.3.1",
+    "helmet": "^9.0.0",
     "joi": "^18.3.2",
     "method-override": "^3.0.0",
     "mongoose": "^9.13.4",
