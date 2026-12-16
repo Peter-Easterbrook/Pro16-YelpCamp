@@ -11,6 +11,13 @@ ImageSchema.virtual('thumbnail').get(function () {
   return this.url.replace('/upload', '/upload/w_200');
 });
 
+ImageSchema.virtual('card').get(function () {
+  return this.url.replace(
+    '/upload',
+    '/upload/c_fill,g_auto,w_600,h_450,f_auto,q_auto'
+  );
+});
+
 const opts = { toJSON: { virtuals: true } };
 
 const CampgroundSchema = new Schema(

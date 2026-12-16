@@ -52,3 +52,26 @@ main:has(.auth-page) > .alert {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* Campground index cards: equal heights, image fills its column */
+.campground-card {
+  min-height: 14rem;
+}
+.campground-card__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+@media (min-width: 768px) {
+  .campground-card__img {
+    aspect-ratio: auto;
+  }
+}
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
