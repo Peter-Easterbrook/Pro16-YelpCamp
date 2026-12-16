@@ -6,7 +6,7 @@
 //   "9.8235E 46.8027N"       -> letters decide: lng, lat
 //   "46.8027° S, 9.8235° W"  -> S/W make the values negative
 //
-// Returns { lat, lng } for a valid pair, null when the text isn't a coordinate
+// Returns { lat, lng, ambiguous } for a valid pair, null when the text isn't a coordinate
 // pair at all (so it should be geocoded as a place name), or { error } when it
 // looks like coordinates but can't be valid ones.
 
@@ -42,7 +42,13 @@ const parseCoordinates = (text) => {
   if (Math.abs(lat.value) > 90 || Math.abs(lng.value) > 180) {
     return { error: 'Those coordinates are out of range.' };
   }
-  return { lat: lat.value, lng: lng.value };
+  // Without letters, two values that both fit as a latitude could be either way round
+  const ambiguous =
+    !parts[0].dir &&
+    !parts[1].dir &&
+    parts.every((p) => Math.abs(p.value) <= 90) &&
+    parts[0].value !== parts[1].value;
+  return { lat: lat.value, lng: lng.value, ambiguous };
 };
 
 module.exports = parseCoordinates;

@@ -37,16 +37,38 @@ const geocode = async (location) => {
     return {
       geometry: { type: 'Point', coordinates: [coords.lng, coords.lat] },
       location: placeName ? toSafeText(placeName) : formatCoordinates(coords),
+      coordinates: formatCoordinates(coords),
+      ambiguous: coords.ambiguous,
     };
   }
   const geoData = await geocoder
     .forwardGeocode({ query: location, limit: 1 })
     .send();
-  const geometry = geoData.body.features[0]?.geometry;
-  if (!geometry) {
+  const feature = geoData.body.features[0];
+  if (!feature?.geometry) {
     return { error: 'Could not find that location. Please try a different one.' };
   }
-  return { geometry, location };
+  return { geometry: feature.geometry, location, match: feature.place_name };
+};
+
+// Live preview for the location field on the new/edit forms: runs the same
+// lookup a save would, so what the preview shows is what gets stored
+module.exports.locate = async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (q.length < 2 || q.length > 200) {
+    return res.status(400).json({ error: 'Enter a place name or coordinates.' });
+  }
+  const place = await geocode(q);
+  if (place.error) return res.json({ error: place.error });
+  const [lng, lat] = place.geometry.coordinates;
+  res.json({
+    lat,
+    lng,
+    // For coordinates: the stored text; for a search: what Mapbox matched
+    place: place.match ?? place.location,
+    coordinates: place.coordinates ?? null,
+    ambiguous: Boolean(place.ambiguous),
+  });
 };
 
 const locationNotFound = async (req, res, redirectUrl, message) => {

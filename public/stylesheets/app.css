@@ -75,3 +75,8 @@ main:has(.auth-page) > .alert {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Location field live preview on the new/edit campground forms */
+.location-preview__map {
+  height: 180px;
+}

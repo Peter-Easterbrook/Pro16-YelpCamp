@@ -19,6 +19,9 @@ router
 
 router.get('/new', isLoggedIn, campgrounds.renderNewForm);
 
+// Must come before '/:id', or 'locate' would be read as a campground id
+router.get('/locate', isLoggedIn, catchAsync(campgrounds.locate));
+
 router
   .route('/:id')
   .get(catchAsync(campgrounds.showCampground))

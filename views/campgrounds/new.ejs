@@ -31,6 +31,13 @@
           required
         />
         <div class="valid-feedback text-light">Looks good!</div>
+        <div id="location-preview" class="location-preview mt-2" aria-live="polite" hidden>
+          <div class="location-preview__map rounded mb-2" hidden></div>
+          <div class="d-flex align-items-center gap-2">
+            <small class="location-preview__text text-light flex-grow-1"></small>
+            <button type="button" class="location-preview__swap btn btn-outline-light btn-sm flex-shrink-0" hidden>Swap order</button>
+          </div>
+        </div>
       </div>
 
       <!-- <div class="mb-3">
@@ -94,3 +101,7 @@
   </div>
   </div>
 </div>
+<script>
+  const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
+</script>
+<script src="/javascripts/locationPreview.js"></script>
