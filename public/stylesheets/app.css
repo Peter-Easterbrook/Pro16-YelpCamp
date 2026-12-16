@@ -80,3 +80,24 @@ main:has(.auth-page) > .alert {
 .location-preview__map {
   height: 180px;
 }
+
+/* Light blue site frame (navbar + footer). Matches theme_color in
+   public/favicon/site.webmanifest and the theme-color meta tag. White text
+   is unreadable on this blue (about 1.5:1), so text is dark (about 10:1). */
+:root {
+  --yc-sky: #b8d1f8;
+  --yc-ink: #1f242d;
+}
+.bg-sky {
+  background-color: var(--yc-sky);
+  color: var(--yc-ink);
+}
+.navbar-sky {
+  background-color: var(--yc-sky);
+  --bs-navbar-color: var(--yc-ink);
+  --bs-navbar-hover-color: #000;
+  --bs-navbar-active-color: #000;
+  --bs-navbar-brand-color: var(--yc-ink);
+  --bs-navbar-brand-hover-color: #000;
+  --bs-navbar-toggler-border-color: rgba(31, 36, 45, 0.3);
+}
