@@ -4,6 +4,7 @@ const mapBoxToken = process.env.MAPBOX_TOKEN;
 const geocoder = mbxGeocoding({ accessToken: mapBoxToken });
 
 const { cloudinary, deleteUploads } = require('../cloudinary');
+const parseCoordinates = require('../utils/parseCoordinates');
 
 module.exports.index = async (req, res) => {
   const campgrounds = await Campground.find({});
@@ -14,26 +15,56 @@ module.exports.renderNewForm = (req, res) => {
   res.render('campgrounds/new');
 };
 
-// Returns a GeoJSON Point for the location, or undefined if Mapbox finds no match
+// Place names go into the location field, which the Joi escapeHTML rule
+// re-checks on every edit, so drop the characters it would reject
+const toSafeText = (text) =>
+  text.replace(/'/g, '’').replace(/&/g, 'and').replace(/[<>"`]/g, '');
+
+const formatCoordinates = ({ lat, lng }) =>
+  `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}, ` +
+  `${Math.abs(lng).toFixed(5)}° ${lng < 0 ? 'W' : 'E'}`;
+
+// Resolves the location field to { geometry, location } or { error }.
+// Coordinates (in either order) are used exactly as typed, and the stored
+// location text becomes the nearest place name; anything else is geocoded.
 const geocode = async (location) => {
+  const coords = parseCoordinates(location);
+  if (coords?.error) return { error: coords.error };
+  if (coords) {
+    const geoData = await geocoder
+      .reverseGeocode({ query: [coords.lng, coords.lat] })
+      .send();
+    const placeName = geoData.body.features[0]?.place_name;
+    return {
+      geometry: { type: 'Point', coordinates: [coords.lng, coords.lat] },
+      location: placeName ? toSafeText(placeName) : formatCoordinates(coords),
+    };
+  }
   const geoData = await geocoder
     .forwardGeocode({ query: location, limit: 1 })
     .send();
-  return geoData.body.features[0]?.geometry;
+  const geometry = geoData.body.features[0]?.geometry;
+  if (!geometry) {
+    return { error: 'Could not find that location. Please try a different one.' };
+  }
+  return { geometry, location };
 };
 
-const locationNotFound = async (req, res, redirectUrl) => {
+const locationNotFound = async (req, res, redirectUrl, message) => {
   // Don't leave the just-uploaded images orphaned on Cloudinary
   await deleteUploads(req.files);
-  req.flash('error', 'Could not find that location. Please try a different one.');
+  req.flash('error', message);
   res.redirect(redirectUrl);
 };
 
 module.exports.createCampground = async (req, res) => {
-  const geometry = await geocode(req.body.campground.location);
-  if (!geometry) return locationNotFound(req, res, '/campgrounds/new');
+  const place = await geocode(req.body.campground.location);
+  if (place.error) {
+    return locationNotFound(req, res, '/campgrounds/new', place.error);
+  }
   const campground = new Campground(req.body.campground);
-  campground.geometry = geometry;
+  campground.geometry = place.geometry;
+  campground.location = place.location;
   campground.images = req.files.map((f) => ({
     url: f.path,
     filename: f.filename,
@@ -74,12 +105,18 @@ module.exports.updateCampground = async (req, res) => {
   const { id } = req.params;
   const campground = await Campground.findById(id);
   const { location } = req.body.campground;
+  let place;
   if (location !== campground.location) {
-    const geometry = await geocode(location);
-    if (!geometry) return locationNotFound(req, res, `/campgrounds/${id}/edit`);
-    campground.geometry = geometry;
+    place = await geocode(location);
+    if (place.error) {
+      return locationNotFound(req, res, `/campgrounds/${id}/edit`, place.error);
+    }
   }
   campground.set(req.body.campground);
+  if (place) {
+    campground.geometry = place.geometry;
+    campground.location = place.location;
+  }
   const imgs = req.files.map((f) => ({ url: f.path, filename: f.filename }));
   campground.images.push(...imgs);
   // Only delete images that belong to this campground, never arbitrary Cloudinary IDs
