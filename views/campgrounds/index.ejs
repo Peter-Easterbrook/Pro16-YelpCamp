@@ -3,8 +3,11 @@
 <h1 class="py-3">All Campgrounds</h1>
 
 <% const defaultImg = 'https://res.cloudinary.com/onestep-webdev/image/upload/c_fill,g_auto,w_600,h_450,f_auto,q_auto/v1661788124/YelpCamp/zpthwqntmmuptd9uflo8.jpg'; %>
+<%# One centred column up to tablets (lg), two columns from xl (1200px) %>
+<div class="row g-3 mb-4 justify-content-center">
 <% for (let campground of campgrounds) { %>
-<div class="card campground-card col-xxl-6 offset-xxl-3 col-xl-8 offset-xl-2 col-lg-10 offset-lg-1 mb-3 shadow-sm overflow-hidden">
+<div class="col-12 col-lg-10 col-xl-6">
+<div class="card campground-card h-100 shadow-sm overflow-hidden">
   <div class="row g-0 flex-grow-1">
     <div class="col-md-4">
       <img
@@ -26,7 +29,9 @@
     </div>
   </div>
 </div>
+</div>
 <% } %>
+</div>
 <script>
   const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
   const campgrounds = { features: <%- JSON.stringify(campgrounds) %>}
