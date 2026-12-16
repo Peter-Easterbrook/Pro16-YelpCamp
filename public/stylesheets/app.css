@@ -45,6 +45,12 @@ h3 {
   margin-bottom: 2rem;
 }
 
+/* Same corners as the cards; Mapbox's own overflow: hidden clips the canvas */
+#cluster-map,
+#map {
+  border-radius: var(--bs-border-radius);
+}
+
 /* Login/register card, with flash messages kept to the same width */
 .auth-page,
 main:has(.auth-page) > .alert {
