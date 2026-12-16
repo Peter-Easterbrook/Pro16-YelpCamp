@@ -153,6 +153,8 @@ app.use(
         fontSrc: ["'self'", ...fontSrcUrls],
         mediaSrc: ['https://res.cloudinary.com/onestep-webdev/'],
         childSrc: ['blob:'],
+        // defaultSrc is empty (block anything not listed), so the web manifest needs its own rule
+        manifestSrc: ["'self'"],
       },
     },
     crossOriginEmbedderPolicy: false,
