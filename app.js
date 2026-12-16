@@ -37,6 +37,14 @@ app.engine('ejs', ejsMate);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Ask search engines not to index images shown on our pages. robots.txt can't
+// do this: the campground photos are served from res.cloudinary.com, and a
+// robots.txt only covers files on its own host.
+app.use((req, res, next) => {
+  res.set('X-Robots-Tag', 'noimageindex');
+  next();
+});
+
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname, 'public')));

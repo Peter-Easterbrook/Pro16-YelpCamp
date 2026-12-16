@@ -1,8 +1,16 @@
-# Block dedicated image crawlers entirely
+# robots.txt only covers files served from this site (favicons, static assets).
+# Campground photos are hosted on res.cloudinary.com, which this file cannot
+# control; app.js sends "X-Robots-Tag: noimageindex" on every page instead.
+
+# Block dedicated image crawlers, except for our own site icons
 User-agent: Googlebot-Image
+Allow: /favicon/
+Allow: /favicon.ico
 Disallow: /
 
 User-agent: Bingbot-Image
+Allow: /favicon/
+Allow: /favicon.ico
 Disallow: /
 
 # Block image file extensions for major search bots
@@ -16,7 +24,8 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 User-agent: Slurp
 Disallow: /*.jpg$
@@ -28,7 +37,8 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 User-agent: DuckDuckBot
 Disallow: /*.jpg$
@@ -40,7 +50,8 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 User-agent: Applebot
 Disallow: /*.jpg$
@@ -52,7 +63,8 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 User-agent: PetalBot
 Disallow: /*.jpg$
@@ -64,14 +76,17 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 # Social media crawlers - block image indexing
 User-agent: facebookexternalhit
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 User-agent: Twitterbot
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
 
 # Catch-all: block image extensions and sensitive dirs for all other bots
 User-agent: *
@@ -84,4 +99,5 @@ Disallow: /*.avif$
 Disallow: /*.bmp$
 Disallow: /*.svg$
 Disallow: /*.ico$
-Disallow: /favicon/
+Allow: /favicon/
+Allow: /favicon.ico
