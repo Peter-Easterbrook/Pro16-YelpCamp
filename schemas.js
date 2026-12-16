@@ -4,22 +4,15 @@ const extension = (joi) => ({
   type: 'string',
   base: joi.string(),
   messages: {
-    'string.escapeHTML': '{{#label}} must not include HTML!',
+    'string.escapeHTML': '{{#label}} must not include < or >',
   },
   rules: {
+    // Rejects < and >, the only characters that can start or end an HTML tag.
+    // Apostrophes, quotes and & are fine: EJS's <%= %> escapes them on output.
     escapeHTML: {
       validate(value, helpers) {
-        const escapedValue = value
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#x27;')
-          .replace(/`/g, '&#x60;');
-
-        if (escapedValue !== value)
-          return helpers.error('string.escapeHTML', { value });
-        return escapedValue;
+        if (/[<>]/.test(value)) return helpers.error('string.escapeHTML', { value });
+        return value;
       },
     },
   },

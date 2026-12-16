@@ -52,10 +52,13 @@ const CampgroundSchema = new Schema(
   opts
 );
 
+const escapeHTML = (text) =>
+  String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 CampgroundSchema.virtual('properties.popUpMarkup').get(function () {
   return `
-  <a href="/campgrounds/${this._id}">${this.title}</a>
-  <p class="fw-light">${this.description.substring(0, 30)}...</p>`;
+  <a href="/campgrounds/${this._id}">${escapeHTML(this.title)}</a>
+  <p class="fw-light">${escapeHTML(this.description.substring(0, 30))}...</p>`;
 });
 
 CampgroundSchema.post('findOneAndDelete', async function (doc) {

@@ -17,8 +17,7 @@ module.exports.renderNewForm = (req, res) => {
 
 // Place names go into the location field, which the Joi escapeHTML rule
 // re-checks on every edit, so drop the characters it would reject
-const toSafeText = (text) =>
-  text.replace(/'/g, '’').replace(/&/g, 'and').replace(/[<>"`]/g, '');
+const toSafeText = (text) => text.replace(/[<>]/g, '');
 
 const formatCoordinates = ({ lat, lng }) =>
   `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}, ` +
