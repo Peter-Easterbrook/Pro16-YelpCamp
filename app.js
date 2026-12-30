@@ -178,6 +178,11 @@ app.use(
       },
     },
     crossOriginEmbedderPolicy: false,
+    // Helmet's default never says where a request comes from. The public Mapbox
+    // token only works from our own address, so Mapbox refused map tiles (403)
+    // that it didn't happen to have in its cache. Other sites get the address
+    // without the path.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   }),
 );
 
