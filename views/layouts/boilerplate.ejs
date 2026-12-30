@@ -20,7 +20,9 @@
     <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <% if (locals.usesMap) { %>
+    <link rel="preconnect" href="https://api.mapbox.com" crossorigin />
     <script src="https://api.mapbox.com/mapbox-gl-js/v3.31.0/mapbox-gl.js" defer></script>
+    <script src="<%= asset('/javascripts/maps.js') %>" defer></script>
     <link href="https://api.mapbox.com/mapbox-gl-js/v3.31.0/mapbox-gl.css" rel="stylesheet" />
     <% } %>
     <link rel="stylesheet" href="<%= asset('/stylesheets/app.css') %>" />

@@ -31,7 +31,8 @@
   --cp-sky: #b8d1f8; /* also theme_color in site.webmanifest and the theme-color meta tag */
   --cp-sky-light: #d3e2fb;
   --cp-sky-pale: #e6effd;
-  --cp-globe: #dcefff; /* same as the globe's space colour in globe.js */
+  --cp-globe: #dcefff;
+  --cp-hover: #5b6472; /* dark text, two notches lighter */
   --cp-ink: #1f242d;
   --cp-ink-soft: #38404e;
   --cp-muted: #4c5563;
@@ -94,7 +95,7 @@ p { margin: 0; }
 a { color: var(--cp-link); text-decoration: none; transition: color 0.25s ease-in-out; }
 a:hover { color: var(--cp-ink); }
 .cp-plain { color: inherit; }
-.cp-plain:hover { color: var(--cp-link); }
+.cp-plain:hover { color: var(--cp-hover); }
 :focus-visible { outline: 3px solid var(--cp-focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
@@ -273,7 +274,7 @@ html:not(.cp-js) .cp-drop > :not(input) { display: none; }
 .cp-choice:hover, .cp-input:hover { border-color: var(--cp-ink); }
 .cp-check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 .cp-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.cp-preview-map { height: 13rem; border-radius: 0.75rem; overflow: hidden; margin-bottom: 0.5rem; }
+.cp-preview-map { height: 17rem; border-radius: 0.75rem; overflow: hidden; margin-bottom: 0.5rem; background: var(--cp-globe); }
 .cp-stars { display: flex; }
 .cp-stars label { cursor: pointer; padding: 0.35rem; line-height: 0; }
 .cp-stars svg { width: 2.1rem; height: 2.1rem; fill: #fff; stroke: var(--cp-ink); stroke-width: 1.6; }
@@ -292,7 +293,7 @@ html:not(.cp-js) .cp-drop > :not(input) { display: none; }
 .cp-card__title { font-size: 1.4rem; }
 .cp-card__title a, .cp-comparison h2 a { color: inherit; }
 .cp-card__title a::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; } /* whole card is the link */
-.cp-card:hover .cp-card__title a, .cp-comparison h2 a:hover { color: var(--cp-link); }
+.cp-card:hover .cp-card__title a, .cp-comparison h2 a:hover { color: var(--cp-hover); }
 .cp-price { font: 400 1.4rem Outfit, 'Segoe UI', sans-serif; }
 .cp-price small { font: 400 0.9375rem Inter, sans-serif; color: var(--cp-muted); }
 .cp-rating { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 400; white-space: nowrap; }
@@ -314,7 +315,14 @@ html:not(.cp-js) .cp-drop > :not(input) { display: none; }
 .cp-pages { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 2rem; }
 
 /* Maps */
-.cp-globe { position: relative; height: min(72vh, 42rem); min-height: 24rem; border-radius: 1.5rem; overflow: hidden; background: var(--cp-globe); }
+.cp-globe { position: relative; height: min(72vh, 42rem); min-height: 24rem; border-radius: 1.5rem; overflow: hidden; isolation: isolate; }
+/* Placeholder and fade-in while Mapbox loads, see maps.js */
+.cp-globe::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0; margin: auto; width: min(90%, 40rem); max-height: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--cp-sky-pale), var(--cp-sky)); }
+.cp-globe::before, .cp-map:not(.is-ready), .cp-preview-map:not(.is-ready) { animation: cp-wait 1.6s ease-in-out infinite alternate; }
+.cp-globe.is-ready::before, .cp-globe:has(.cp-map-failed)::before { opacity: 0; animation: none; transition: opacity 0.5s ease-out; }
+:is(.cp-globe, .cp-map, .cp-preview-map) .mapboxgl-canvas-container { opacity: 0; transition: opacity 0.6s ease-out; }
+:is(.cp-globe, .cp-map, .cp-preview-map).is-ready .mapboxgl-canvas-container { opacity: 1; }
+@keyframes cp-wait { from { opacity: 0.55; } }
 .cp-globe--home { height: 32rem; }
 .cp-map { height: 20rem; border-radius: 1.25rem; overflow: hidden; background: var(--cp-globe); }
 .cp-map-failed { height: 100%; display: grid; place-items: center; padding: 2rem; text-align: center; }
@@ -410,7 +418,7 @@ html:not(.cp-js) .cp-needs-js { display: none !important; }
 .cp-details summary::-webkit-details-marker { display: none; }
 .cp-details summary::after { content: ''; flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.25rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.15rem) rotate(45deg); transition: transform 0.25s ease-out; }
 .cp-details[open] summary::after { transform: translateY(0.15rem) rotate(225deg); }
-.cp-details summary:hover { color: var(--cp-link); }
+.cp-details summary:hover { color: var(--cp-hover); }
 .cp-details summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; transition: color 0.25s ease-in-out; cursor: pointer; font: 400 1.25rem Outfit, 'Segoe UI', sans-serif; }
 .cp-details[open] summary { margin-bottom: 1rem; }
 .cp-breakdown { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0; font-size: 0.9375rem; }

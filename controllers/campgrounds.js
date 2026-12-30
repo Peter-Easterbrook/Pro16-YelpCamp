@@ -98,7 +98,7 @@ const geocode = async (location, lang) => {
   if (!feature?.geometry) {
     return { error: 'error.placeNotFound' };
   }
-  return { geometry: feature.geometry, location, match: feature.place_name };
+  return { geometry: feature.geometry, location, match: feature.place_name, bounds: feature.bbox };
 };
 
 // Live preview for the location field on the new/edit forms: runs the same
@@ -117,6 +117,7 @@ module.exports.locate = async (req, res) => {
     // For coordinates: the stored text; for a search: what Mapbox matched
     place: place.match ?? place.location,
     coordinates: place.coordinates ?? null,
+    bounds: place.bounds ?? null,
     ambiguous: Boolean(place.ambiguous),
   });
 };
