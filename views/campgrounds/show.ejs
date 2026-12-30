@@ -13,11 +13,14 @@
     <div class="cp-stack cp-stack--sm">
       <h1><%= campground.title %></h1>
       <div class="cp-line">
-        <a href="#reviews" class="text-decoration-none"><%- include('../partials/rating', { avg: ratingAvg, count: campground.reviews.length }) %></a>
+        <a href="#reviews" class="cp-plain"><%- include('../partials/rating', { avg: ratingAvg, count: campground.reviews.length }) %></a>
         <span class="cp-muted"><%= campground.location %></span>
       </div>
     </div>
-    <%- include('../partials/price', { price: campground.price }) %>
+    <div class="cp-line">
+      <%- include('../partials/compareBox', { id: campground._id, name: campground.title }) %>
+      <%- include('../partials/heart', { id: campground._id, name: campground.title }) %>
+    </div>
   </div>
 
   <div class="cp-detail">
@@ -40,6 +43,13 @@
         </button>
         <% } %>
       </div>
+      <% if (photos.length > 1) { %>
+      <div class="cp-thumbs cp-needs-js" id="photo-list">
+        <% photos.forEach((img, i) => { %>
+        <button type="button" data-bs-target="#photos" data-bs-slide-to="<%= i %>" aria-label="<%= t('camp.showPhoto', { n: i + 1 }) %>" <%- i ? '' : 'aria-current="true"' %>><img src="<%= img.thumbnail %>" alt="" loading="lazy" /></button>
+        <% }) %>
+      </div>
+      <% } %>
       <% } else { %>
       <figure class="m-0">
         <img class="cp-photo cp-photos" src="<%= placeholder %>" alt="" />
@@ -53,9 +63,6 @@
         <dt><%= t('camp.facilities') %></dt><dd><%= list(campground.facilities, 'fac') %></dd>
         <dt><%= t('camp.pitches') %></dt><dd><%= list(campground.pitches, 'pitch') %></dd>
         <dt><%= t('camp.season') %></dt><dd><%= season(campground) ?? t('camp.notStated') %></dd>
-        <% if (campground.website) { %>
-        <dt>Website</dt><dd><a href="<%= campground.website %>" rel="noopener nofollow ugc"><%= t('camp.website') %></a></dd>
-        <% } %>
       </dl>
       <p class="cp-muted cp-small"><%= t(`camp.by.${campground.addedBy ?? 'unknown'}`, { name: nameOf(campground.author) }) %></p>
 
@@ -69,59 +76,96 @@
       <% } %>
     </div>
 
-    <div class="cp-stack cp-stack--lg">
-      <section class="cp-stack">
-        <h2><%= t('camp.location') %></h2>
-        <div id="map" class="cp-map"></div>
-        <p><%= campground.location %></p>
+    <div class="cp-stack cp-stack--lg cp-detail__side">
+      <section class="cp-panel cp-stack" aria-label="<%= t('camp.visit') %>">
+        <%- include('../partials/price', { price: campground.price }) %>
+        <p><%= t('camp.season') %>: <%= season(campground) ?? t('camp.notStated') %></p>
+        <% if (campground.website) { %>
+        <a class="cp-btn" href="<%= campground.website %>" rel="noopener nofollow ugc"><%= t('camp.availability') %></a>
+        <p class="cp-muted cp-small"><%= t('camp.availabilityNote') %></p>
+        <% } %>
+        <details class="cp-details">
+          <summary><%= t('enquiry.title') %></summary>
+          <form action="/campgrounds/<%= campground._id %>/enquiry" method="POST" class="cp-stack" data-check>
+            <p class="cp-muted cp-small"><%= t('enquiry.note') %></p>
+            <div class="cp-field">
+              <label for="email"><%= t('enquiry.email') %></label>
+              <input class="cp-input" type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error" />
+              <p class="cp-error" id="email-error" hidden><%= t('error.email') %></p>
+            </div>
+            <div class="cp-field">
+              <label for="message"><%= t('enquiry.message') %></label>
+              <textarea class="cp-input" id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
+              <p class="cp-error" id="message-error" hidden><%= t('error.message') %></p>
+            </div>
+            <div><button class="cp-btn cp-btn--line"><%= t('enquiry.send') %></button></div>
+          </form>
+        </details>
       </section>
 
-      <section class="cp-stack" id="reviews">
-        <div class="cp-stack cp-stack--sm">
-          <h2><%= t('review.title') %></h2>
-          <p class="cp-muted cp-small"><%= t('review.original') %></p>
+      <section class="cp-stack">
+        <h2><%= t('camp.visit') %></h2>
+        <div id="map" class="cp-map"></div>
+        <div class="cp-line cp-between">
+          <p><%= campground.location %></p>
+          <a class="cp-btn cp-btn--line cp-btn--sm" href="https://www.openstreetmap.org/directions?route=%3B<%= campground.geometry.coordinates[1] %>%2C<%= campground.geometry.coordinates[0] %>" rel="noopener"><%= t('camp.route') %></a>
         </div>
-        <% if (currentUser) { %>
-        <form action="/campgrounds/<%= campground._id %>/reviews" method="POST" id="review-form" class="cp-panel cp-panel--sky cp-stack" data-check>
-          <h3><%= t('review.write') %></h3>
-          <fieldset class="cp-fieldset">
-            <legend class="cp-legend"><%= t('review.stars') %></legend>
-            <div class="cp-stars">
-              <% for (let n = 1; n <= 5; n++) { %>
-              <label><input class="visually-hidden" type="radio" name="review[rating]" value="<%= n %>" required aria-describedby="rating-error" /><%- include('../partials/star') %><span class="visually-hidden"><%= n === 1 ? t('review.star1') : t('review.starN', { n }) %></span></label>
-              <% } %>
-            </div>
-            <p class="cp-error" id="rating-error" hidden><%= t('error.stars') %></p>
-          </fieldset>
-          <div class="cp-field">
-            <label for="body"><%= t('review.text') %></label>
-            <textarea class="cp-input" name="review[body]" id="body" rows="4" required aria-describedby="body-error" data-tags="<%= t('error.tags') %>"></textarea>
-            <p class="cp-error" id="body-error" hidden><%= t('error.reviewBody') %></p>
-          </div>
-          <div><button class="cp-btn"><%= t('review.submit') %></button></div>
-        </form>
-        <% } else { %>
-        <p><a href="/login"><%= t('review.login') %></a></p>
-        <% } %>
-
-        <% for (const review of campground.reviews) { %>
-        <article class="cp-review">
-          <div class="cp-line cp-between">
-            <h3 class="fs-6"><%= nameOf(review.author) %></h3>
-            <span class="cp-rating"><%- include('../partials/star') %><span class="visually-hidden"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
-              <small><%= monthYear(review._id.getTimestamp()) %></small></span>
-          </div>
-          <p class="cp-prose"><%= review.body %></p>
-          <% if (mine(review)) { %>
-          <form action="/campgrounds/<%= campground._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" data-confirm="<%= t('review.deleteConfirm') %>">
-            <button class="cp-btn cp-btn--danger cp-btn--sm"><%= t('review.delete') %></button>
-          </form>
-          <% } %>
-        </article>
-        <% } %>
       </section>
     </div>
+
+    <section class="cp-stack cp-detail__reviews" id="reviews">
+      <div class="cp-stack cp-stack--sm">
+        <h2><%= t('review.title') %></h2>
+        <p class="cp-muted cp-small"><%= t('review.original') %></p>
+      </div>
+      <% if (campground.reviews.length) { %>
+      <dl class="cp-breakdown" aria-label="<%= t('review.breakdown') %>">
+        <% for (const { n, count } of stars) { %>
+        <dt><%= n === 1 ? t('review.star1') : t('review.starN', { n }) %></dt>
+        <dd><span class="cp-bar"><span style="width: <%= Math.round((count / campground.reviews.length) * 100) %>%"></span></span><%= count %></dd>
+        <% } %>
+      </dl>
+      <% } %>
+      <% if (!currentUser) { %>
+      <p><a href="/login"><%= t('review.login') %></a></p>
+      <% } else if (myReview) { %>
+      <details class="cp-panel cp-panel--sky cp-details" id="review-form">
+        <summary><%= t('review.edit') %></summary>
+        <%- include('_reviewForm', { review: myReview, action: `/campgrounds/${campground._id}/reviews/${myReview._id}?_method=PUT`, submit: t('review.save') }) %>
+      </details>
+      <% } else { %>
+      <div class="cp-panel cp-panel--sky cp-stack" id="review-form">
+        <h3><%= t('review.write') %></h3>
+        <%- include('_reviewForm', { review: null, action: `/campgrounds/${campground._id}/reviews`, submit: t('review.submit') }) %>
+      </div>
+      <% } %>
+
+      <% for (const review of campground.reviews) { %>
+      <article class="cp-review">
+        <div class="cp-line cp-between">
+          <h3 class="fs-6"><%= nameOf(review.author) %></h3>
+          <span class="cp-rating"><%- include('../partials/star') %><span class="visually-hidden"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
+            <small><%= monthYear(review._id.getTimestamp()) %></small></span>
+        </div>
+        <p class="cp-prose"><%= review.body %></p>
+        <% if (mine(review)) { %>
+        <form action="/campgrounds/<%= campground._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" data-confirm="<%= t('review.deleteConfirm') %>">
+          <button class="cp-btn cp-btn--danger cp-btn--sm"><%= t('review.delete') %></button>
+        </form>
+        <% } %>
+      </article>
+      <% } %>
+    </section>
   </div>
+
+  <% if (nearby.length) { %>
+  <section class="cp-stack">
+    <h2><%= t('camp.nearby') %></h2>
+    <div class="cp-grid-3">
+      <% for (const camp of nearby) { %><%- include('../partials/card', { camp, level: 3 }) %><% } %>
+    </div>
+  </section>
+  <% } %>
 </div>
 <script>
   const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';

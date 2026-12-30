@@ -29,6 +29,17 @@
 </section>
 <% } %>
 
+<% if (regions.length > 1) { %>
+<section class="cp-wrap cp-section cp-stack pt-0">
+  <h2><%= t('home.regions') %></h2>
+  <ul class="cp-regions">
+    <% for (const r of regions) { %>
+    <li><a href="/campgrounds?region=<%= r.name %>"><span><%= t(`region.${r.name}`) %></span><small><%= r.count === 1 ? t('list.one') : t('list.many', { n: r.count }) %></small></a></li>
+    <% } %>
+  </ul>
+</section>
+<% } %>
+
 <section class="cp-band">
   <div class="cp-wrap cp-section cp-line cp-between">
     <div class="cp-stack cp-stack--sm" style="max-width: 40rem">

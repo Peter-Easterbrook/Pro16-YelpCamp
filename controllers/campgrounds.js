@@ -6,7 +6,7 @@ const geocoder = mbxGeocoding({ accessToken: mapBoxToken });
 const { cloudinary, deleteUploads } = require('../cloudinary');
 const parseCoordinates = require('../utils/parseCoordinates');
 const search = require('../utils/campgroundSearch');
-const images = require('../utils/images');
+const { MAX_FAVOURITES, MAX_COMPARE, parseIds } = require('../utils/shortlist');
 const { rejectForm } = require('../middleware');
 
 module.exports.home = async (req, res) => {
@@ -16,7 +16,7 @@ module.exports.home = async (req, res) => {
     .filter((c) => c.ratingAvg >= 4)
     .sort((a, b) => b.ratingCount - a.ratingCount)
     .slice(0, 3);
-  res.render('home', { top, features: search.toFeatures(camps), images });
+  res.render('home', { top, regions: search.countRegions(camps), features: search.toFeatures(camps) });
 };
 
 module.exports.index = async (req, res) => {
@@ -37,8 +37,27 @@ module.exports.index = async (req, res) => {
     features: search.toFeatures(camps),
     page,
     pages,
-    images,
   });
+};
+
+// Your own list, or one somebody shared: /favourites?ids=a,b,c
+module.exports.favourites = async (req, res) => {
+  const shared = parseIds(req.query.ids, MAX_FAVOURITES);
+  const camps = await search.byIds(shared.length ? shared : res.locals.favourites);
+  res.render('campgrounds/favourites', { camps, shared: Boolean(shared.length) });
+};
+
+module.exports.compare = async (req, res) => {
+  const camps = await search.byIds(parseIds(req.query.ids, MAX_COMPARE));
+  res.render('campgrounds/compare', { camps });
+};
+
+// Demo only: checks the form and thanks the visitor. Nothing is sent or stored.
+module.exports.enquire = async (req, res) => {
+  const { email, message } = req.body ?? {};
+  const complete = [email, message].every((v) => typeof v === 'string' && v.trim());
+  req.flash(complete ? 'success' : 'error', req.t(complete ? 'flash.enquiry' : 'flash.enquiryIncomplete'));
+  res.redirect(`/campgrounds/${req.params.id}`);
 };
 
 module.exports.renderNewForm = (req, res) => {
@@ -146,10 +165,15 @@ module.exports.showCampground = async (req, res) => {
     return res.redirect('/campgrounds');
   }
   const ratings = campground.reviews.map((r) => r.rating);
+  const isMine = (r) => Boolean(req.user) && r.author?._id.equals(req.user._id);
   res.render('campgrounds/show', {
     campground,
     ratingAvg: ratings.length ? ratings.reduce((a, b) => a + b) / ratings.length : null,
-    placeholder: images.PLACEHOLDER,
+    stars: [5, 4, 3, 2, 1].map((n) => ({ n, count: ratings.filter((r) => r === n).length })),
+    // One review per person: whoever has written one edits it (the newest, for
+    // people who wrote several before this rule)
+    myReview: campground.reviews.find(isMine) ?? null,
+    nearby: await search.nearby(campground),
   });
 };
 

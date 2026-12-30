@@ -1,0 +1,26 @@
+<% layout('layouts/boilerplate') %>
+<% const heading = t(shared ? 'fav.sharedTitle' : 'fav.title'); locals.pageTitle = heading; %>
+<div class="cp-wrap cp-page cp-stack cp-stack--lg">
+  <div class="cp-line cp-between">
+    <div class="cp-stack cp-stack--sm">
+      <h1><%= heading %></h1>
+      <% if (!shared) { %><p class="cp-muted"><%= t('fav.lead') %></p><% } %>
+    </div>
+    <% if (camps.length) { %>
+    <div class="cp-stack cp-stack--sm cp-needs-js">
+      <button type="button" class="cp-btn cp-btn--line" id="share" data-url="/favourites?ids=<%= camps.map((c) => c._id).join(',') %>" data-title="<%= heading %>" data-copied="<%= t('fav.copied') %>" data-failed="<%= t('fav.copyFailed') %>"><%= t('fav.share') %></button>
+      <p class="cp-small" id="share-status" role="status"></p>
+    </div>
+    <% } %>
+  </div>
+  <% if (camps.length) { %>
+  <div class="cp-grid-3">
+    <% for (const camp of camps) { %><%- include('../partials/card', { camp, level: 2 }) %><% } %>
+  </div>
+  <% } else { %>
+  <div class="cp-stack" style="justify-items: start">
+    <p class="cp-lead"><%= t(shared ? 'fav.sharedEmpty' : 'fav.empty') %></p>
+    <a class="cp-btn" href="/campgrounds"><%= t('home.all') %></a>
+  </div>
+  <% } %>
+</div>

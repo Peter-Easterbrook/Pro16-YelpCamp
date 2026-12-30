@@ -3,7 +3,7 @@ const router = express.Router();
 const passport = require('passport');
 const catchAsync = require('../utils/catchAsync');
 const users = require('../controllers/users');
-const { storeReturnTo } = require('../middleware');
+const { storeReturnTo, isLoggedIn } = require('../middleware');
 
 router
   .route('/register')
@@ -22,6 +22,9 @@ router
       })(req, res, next),
     users.login
   );
+
+router.get('/account', isLoggedIn, catchAsync(users.account));
+router.post('/account/password', isLoggedIn, catchAsync(users.changePassword));
 
 router.get('/logout', (req, res, next) => {
   req.logout(function (err) {

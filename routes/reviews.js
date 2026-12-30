@@ -6,6 +6,14 @@ const catchAsync = require('../utils/catchAsync');
 
 router.post('/', isLoggedIn, validateReview, catchAsync(reviews.createReview));
 
+router.put(
+  '/:reviewId',
+  isLoggedIn,
+  isReviewAuthor,
+  validateReview,
+  catchAsync(reviews.updateReview)
+);
+
 router.delete(
   '/:reviewId',
   isLoggedIn,

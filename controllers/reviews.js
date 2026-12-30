@@ -7,6 +7,11 @@ module.exports.createReview = async (req, res) => {
     req.flash('error', req.t('flash.noCamp'));
     return res.redirect('/campgrounds');
   }
+  const written = await Review.exists({ _id: { $in: campground.reviews }, author: req.user._id });
+  if (written) {
+    req.flash('error', req.t('flash.reviewExists'));
+    return res.redirect(`/campgrounds/${campground._id}#reviews`);
+  }
   const review = new Review(req.body.review);
   review.author = req.user._id;
   campground.reviews.push(review);
@@ -14,6 +19,13 @@ module.exports.createReview = async (req, res) => {
   await campground.save();
   req.flash('success', req.t('flash.reviewCreated'));
   res.redirect(`/campgrounds/${campground._id}`);
+};
+
+module.exports.updateReview = async (req, res) => {
+  const { id, reviewId } = req.params;
+  await Review.findByIdAndUpdate(reviewId, req.body.review);
+  req.flash('success', req.t('flash.reviewUpdated'));
+  res.redirect(`/campgrounds/${id}`);
 };
 
 module.exports.deleteReview = async (req, res) => {

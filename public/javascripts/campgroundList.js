@@ -15,7 +15,7 @@
     const params = new URLSearchParams(new FormData(form));
     if (price.value === price.max) params.delete('price');
     if (params.get('sort') === 'rating') params.delete('sort');
-    for (const key of ['q', 'rating']) if (!params.get(key).trim()) params.delete(key);
+    for (const key of ['q', 'region', 'rating']) if (!params.get(key).trim()) params.delete(key);
     return `/campgrounds${params.size ? `?${params}` : ''}`;
   };
 
@@ -36,6 +36,7 @@
         document.querySelectorAll('.cp-header .cp-switch a')[i].href = link.href;
       });
       document.title = page.title;
+      window.campShortlist?.sync();
       window.campGlobe?.update(JSON.parse(page.getElementById('globe-data').textContent));
       if (remember) history.pushState(null, '', url);
       results.classList.remove('is-loading');
