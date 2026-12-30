@@ -3,6 +3,7 @@
 <div class="cp-wrap cp-page">
   <form action="/register" method="POST" class="cp-panel cp-form--narrow cp-stack cp-centred" data-check>
     <h1><%= t('nav.register') %></h1>
+    <p class="cp-muted cp-small"><%= t('demo.registerNote') %></p>
     <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>
     <%- include('_field', { name: 'email', type: 'email', autocomplete: 'email' }) %>
     <%- include('_newPassword', { name: 'password' }) %>

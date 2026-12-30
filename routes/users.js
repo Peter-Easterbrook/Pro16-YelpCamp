@@ -26,14 +26,7 @@ router
 router.get('/account', isLoggedIn, catchAsync(users.account));
 router.post('/account/password', isLoggedIn, catchAsync(users.changePassword));
 
-router.get('/logout', (req, res, next) => {
-  req.logout(function (err) {
-    if (err) {
-      return next(err);
-    }
-    req.flash('success', req.t('flash.goodbye'));
-    res.redirect('/campgrounds');
-  });
-});
+router.post('/demo', storeReturnTo, catchAsync(users.startDemo));
+router.get('/logout', users.logout);
 
 module.exports = router;

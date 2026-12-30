@@ -1,17 +1,87 @@
 <% layout('layouts/boilerplate') %>
-<% locals.pageTitle = t('nav.about'); %>
-<div class="cp-wrap cp-page cp-stack cp-stack--lg" style="max-width: 52rem">
-  <h1><%= t('nav.about') %></h1>
-  <p class="cp-lead" style="max-width: none"><%= t('about.lead') %></p>
-  <section class="cp-stack cp-stack--sm">
+<% locals.pageTitle = t('nav.about'); locals.pageDescription = t('about.lead'); %>
+<section class="cp-contours">
+  <div class="cp-wrap cp-section cp-stack">
+    <h1><%= t('about.title') %></h1>
+    <p class="cp-lead"><%= t('about.lead') %></p>
+    <div class="cp-line">
+      <%- include('partials/demoButton') %>
+      <a class="cp-btn cp-btn--line" href="https://www.onestepweb.dev/"><%= t('about.cta') %></a>
+    </div>
+  </div>
+</section>
+
+<section class="cp-wrap cp-section cp-stack">
+  <h2><%= t('about.compare') %></h2>
+  <p class="cp-lead"><%= t('about.compareText') %></p>
+  <figure class="cp-stack cp-stack--sm">
+    <div class="cp-versus" data-versus>
+      <img src="/images/demo/after-list-<%= lang %>.webp" srcset="/images/demo/after-list-<%= lang %>-960.webp 960w, /images/demo/after-list-<%= lang %>.webp 1920w" sizes="(min-width: 76rem) 72rem, 94vw" width="1920" height="1200" alt="<%= t('about.altListNew') %>" />
+      <img class="cp-versus__before" src="/images/demo/before-list.webp" srcset="/images/demo/before-list-960.webp 960w, /images/demo/before-list.webp 1920w" sizes="(min-width: 76rem) 72rem, 94vw" width="1920" height="1200" alt="<%= t('about.altListOld') %>" />
+      <span class="cp-tag cp-tag--own" aria-hidden="true"><%= t('about.before') %></span>
+      <span class="cp-tag cp-tag--own" aria-hidden="true"><%= t('about.after') %></span>
+      <input class="cp-needs-js" type="range" min="0" max="100" value="50" aria-label="<%= t('about.slider') %>" />
+    </div>
+    <figcaption class="cp-muted cp-small"><%= t('about.compareNote') %></figcaption>
+  </figure>
+</section>
+
+<section class="cp-band">
+  <div class="cp-wrap cp-section cp-phones">
+    <div class="cp-stack">
+      <h2><%= t('about.phone') %></h2>
+      <p class="cp-lead"><%= t('about.phoneText') %></p>
+    </div>
+    <% for (const [when, file, alt] of [['about.before', 'before-phone', 'about.altPhoneOld'], ['about.after', `after-phone-${lang}`, 'about.altPhoneNew']]) { %>
+    <figure class="cp-phone">
+      <img src="/images/demo/<%= file %>.webp" width="585" height="1170" loading="lazy" alt="<%= t(alt) %>" />
+      <figcaption><%= t(when) %></figcaption>
+    </figure>
+    <% } %>
+  </div>
+</section>
+
+<section class="cp-wrap cp-section cp-stack">
+  <h2><%= t('about.changes') %></h2>
+  <dl class="cp-changes">
+    <% for (const key of ['find', 'decide', 'trust', 'language', 'access', 'own']) { %>
+    <div class="cp-panel">
+      <dt><%= t(`about.${key}`) %></dt>
+      <dd class="cp-muted"><%= t('about.before') %>: <%= t(`about.${key}Before`) %></dd>
+      <dd><%= t('about.after') %>: <%= t(`about.${key}After`) %></dd>
+    </div>
+    <% } %>
+  </dl>
+</section>
+
+<section class="cp-wrap cp-section cp-section--flush cp-stack">
+  <h2><%= t('about.steps') %></h2>
+  <ol class="cp-steps">
+    <% for (const n of [1, 2, 3, 4]) { %>
+    <li><h3 class="cp-name"><%= t(`about.step${n}`) %></h3><p><%= t(`about.step${n}Text`) %></p></li>
+    <% } %>
+  </ol>
+</section>
+
+<section class="cp-wrap cp-section cp-section--flush cp-grid-2">
+  <div class="cp-stack cp-stack--sm">
     <h2><%= t('about.samples') %></h2>
     <p><%= t('about.samplesText') %></p>
-  </section>
-  <section class="cp-stack">
+  </div>
+  <div class="cp-stack cp-stack--sm">
     <h2><%= t('about.tech') %></h2>
     <div class="cp-line" style="gap: 0.5rem">
       <% for (const name of ['Node.js', 'Express', 'EJS', 'MongoDB', 'Mongoose', 'Mapbox', 'Cloudinary', 'Passport', 'Joi', 'Helmet', 'Multer']) { %><span class="cp-tag"><%= name %></span><% } %>
     </div>
-  </section>
-  <div><a class="cp-btn" href="https://www.onestepweb.dev/"><%= t('about.cta') %></a></div>
-</div>
+  </div>
+</section>
+
+<section class="cp-band">
+  <div class="cp-wrap cp-section cp-line cp-between">
+    <div class="cp-stack cp-stack--sm" style="max-width: 40rem">
+      <h2><%= t('about.yours') %></h2>
+      <p><%= t('about.yoursText') %></p>
+    </div>
+    <a class="cp-btn" href="https://www.onestepweb.dev/"><%= t('about.cta') %></a>
+  </div>
+</section>

@@ -49,6 +49,14 @@
     }, { passive: true });
   }
 
+  // Before and after: the slider moves the edge between the two pictures
+  for (const versus of document.querySelectorAll('[data-versus]')) {
+    const slider = versus.querySelector('input');
+    const show = () => versus.style.setProperty('--at', `${slider.value}%`);
+    slider.addEventListener('input', show);
+    show(); // browsers keep the position when a page is reloaded
+  }
+
   // A card's photo grows into the photo of its page and shrinks back again.
   // Browsers without page transitions ignore the name.
   const nameCardPhoto = (address) => {

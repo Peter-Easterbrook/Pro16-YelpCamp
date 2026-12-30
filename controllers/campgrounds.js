@@ -7,10 +7,11 @@ const { cloudinary, deleteUploads } = require('../cloudinary');
 const parseCoordinates = require('../utils/parseCoordinates');
 const search = require('../utils/campgroundSearch');
 const { MAX_FAVOURITES, MAX_COMPARE, parseIds } = require('../utils/shortlist');
+const { MAX_CAMPS, MAX_PHOTOS, visibleTo, ownerMark } = require('../utils/visitors');
 const { rejectForm } = require('../middleware');
 
 module.exports.home = async (req, res) => {
-  const camps = await search.find(search.readQuery({}));
+  const camps = await search.find(search.readQuery({}), req.user);
   // Popular: the most reviewed of the well rated ones
   const top = camps
     .filter((c) => c.ratingAvg >= 4)
@@ -21,10 +22,10 @@ module.exports.home = async (req, res) => {
 
 module.exports.index = async (req, res) => {
   const query = search.readQuery(req.query);
-  const highestPrice = await search.highestPrice();
+  const highestPrice = await search.highestPrice(req.user);
   // The slider's end position means "any price"
   if (query.price >= highestPrice) query.price = null;
-  const camps = await search.find(query);
+  const camps = await search.find(query, req.user);
   const pages = Math.max(1, Math.ceil(camps.length / search.PAGE_SIZE));
   const page = Math.min(query.page, pages);
   res.render('campgrounds/index', {
@@ -43,12 +44,12 @@ module.exports.index = async (req, res) => {
 // Your own list, or one somebody shared: /favourites?ids=a,b,c
 module.exports.favourites = async (req, res) => {
   const shared = parseIds(req.query.ids, MAX_FAVOURITES);
-  const camps = await search.byIds(shared.length ? shared : res.locals.favourites);
+  const camps = await search.byIds(shared.length ? shared : res.locals.favourites, req.user);
   res.render('campgrounds/favourites', { camps, shared: Boolean(shared.length) });
 };
 
 module.exports.compare = async (req, res) => {
-  const camps = await search.byIds(parseIds(req.query.ids, MAX_COMPARE));
+  const camps = await search.byIds(parseIds(req.query.ids, MAX_COMPARE), req.user);
   res.render('campgrounds/compare', { camps });
 };
 
@@ -136,6 +137,15 @@ const formFields = ({ title, price, description, facilities, pitches, seasonFrom
   website,
 });
 
+// Visitors can add a few campgrounds, not fill the database
+module.exports.hasRoom = async (req, res, next) => {
+  if (req.user.visitor && (await Campground.countDocuments({ author: req.user._id })) >= MAX_CAMPS) {
+    req.flash('error', req.t('flash.campLimit', { n: MAX_CAMPS }));
+    return res.redirect('/account');
+  }
+  next();
+};
+
 module.exports.createCampground = async (req, res) => {
   const place = await geocode(req.body.campground.location, res.locals.lang);
   if (place.error) return rejectForm(req, res, { location: place.error });
@@ -147,15 +157,17 @@ module.exports.createCampground = async (req, res) => {
     filename: f.filename,
   }));
   campground.author = req.user._id;
+  campground.set(ownerMark(req.user));
   await campground.save();
   req.flash('success', req.t('flash.created'));
   res.redirect(`/campgrounds/${campground._id}`);
 };
 
 module.exports.showCampground = async (req, res) => {
-  const campground = await Campground.findById(req.params.id)
+  const campground = await Campground.findOne({ _id: req.params.id, ...visibleTo(req.user) })
     .populate({
       path: 'reviews',
+      match: visibleTo(req.user),
       options: { sort: { _id: -1 } },
       // Names only: email addresses must never reach the page
       populate: { path: 'author', select: 'username' },
@@ -174,7 +186,7 @@ module.exports.showCampground = async (req, res) => {
     // One review per person: whoever has written one edits it (the newest, for
     // people who wrote several before this rule)
     myReview: campground.reviews.find(isMine) ?? null,
-    nearby: await search.nearby(campground),
+    nearby: await search.nearby(campground, req.user),
   });
 };
 
@@ -191,6 +203,10 @@ module.exports.renderEditForm = async (req, res) => {
 module.exports.updateCampground = async (req, res) => {
   const { id } = req.params;
   const campground = await Campground.findById(id);
+  // Checked here because only now both numbers are known
+  if (req.files.length && campground.images.length + req.files.length > MAX_PHOTOS) {
+    return rejectForm(req, res, { photos: 'error.photos' });
+  }
   const { location } = req.body.campground;
   let place;
   if (location !== campground.location) {

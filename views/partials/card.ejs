@@ -5,6 +5,7 @@
   <div class="cp-card__body">
     <h<%= level %> class="cp-card__title"><a href="/campgrounds/<%= camp._id %>"><%= camp.title %></a></h<%= level %>>
     <p class="cp-muted cp-small"><%= camp.location %></p>
+    <% if (camp.onlyFor) { %><div><span class="cp-tag cp-tag--own"><%= t('demo.onlyYou') %></span></div><% } %>
     <div class="cp-line cp-between">
       <%- include('price', { price: camp.price }) %>
       <%- include('rating', { avg: camp.ratingAvg, count: camp.ratingCount }) %>

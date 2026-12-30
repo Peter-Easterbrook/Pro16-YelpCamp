@@ -1,0 +1,8 @@
+<% if (currentUser?.visitor) { %>
+<aside class="cp-demo-note cp-small" aria-label="<%= t('demo.label') %>">
+  <div class="cp-wrap cp-wrap--wide cp-line cp-between">
+    <span><%= t(currentUser.expiresAt ? 'demo.noteGuest' : 'demo.noteVisitor') %></span>
+    <% if (currentUser.expiresAt) { %><a href="/logout"><%= t('demo.end') %></a><% } %>
+  </div>
+</aside>
+<% } %>

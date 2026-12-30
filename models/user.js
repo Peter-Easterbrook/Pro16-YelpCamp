@@ -13,6 +13,9 @@ const UserSchema = new Schema({
     required: true,
     unique: true,
   },
+  // See utils/visitors.js
+  visitor: Boolean,
+  expiresAt: Date, // guests only
 });
 
 UserSchema.plugin(passportLocalMongoose);

@@ -1,8 +1,9 @@
 const Campground = require('../models/campground');
 const Review = require('../models/review');
+const { visibleTo, ownerMark } = require('../utils/visitors');
 
 module.exports.createReview = async (req, res) => {
-  const campground = await Campground.findById(req.params.id);
+  const campground = await Campground.findOne({ _id: req.params.id, ...visibleTo(req.user) });
   if (!campground) {
     req.flash('error', req.t('flash.noCamp'));
     return res.redirect('/campgrounds');
@@ -14,6 +15,7 @@ module.exports.createReview = async (req, res) => {
   }
   const review = new Review(req.body.review);
   review.author = req.user._id;
+  review.set(ownerMark(req.user));
   campground.reviews.push(review);
   await review.save();
   await campground.save();

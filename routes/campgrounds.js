@@ -2,22 +2,33 @@ const express = require('express');
 const router = express.Router();
 const campgrounds = require('../controllers/campgrounds');
 const catchAsync = require('../utils/catchAsync');
-const { isLoggedIn, isAuthor, validateCampground } = require('../middleware');
+const { isLoggedIn, isAuthor, validateCampground, rejectForm } = require('../middleware');
 const multer = require('multer');
 const { storage } = require('../cloudinary');
-const upload = multer({ storage });
+const { MAX_PHOTOS } = require('../utils/visitors');
+const receive = multer({ storage, limits: { files: MAX_PHOTOS, fileSize: 10 * 1024 * 1024 } }).array('image');
+
+// Too many or too large photos show the form again. Multer has already removed
+// the ones that got through.
+const uploadPhotos = (req, res, next) =>
+  receive(req, res, (err) => {
+    if (!(err instanceof multer.MulterError)) return next(err);
+    req.files = [];
+    rejectForm(req, res, { photos: 'error.photos' }).catch(next);
+  });
 
 router
   .route('/')
   .get(catchAsync(campgrounds.index))
   .post(
     isLoggedIn,
-    upload.array('image'),
+    catchAsync(campgrounds.hasRoom),
+    uploadPhotos,
     validateCampground,
     catchAsync(campgrounds.createCampground)
   );
 
-router.get('/new', isLoggedIn, campgrounds.renderNewForm);
+router.get('/new', isLoggedIn, catchAsync(campgrounds.hasRoom), campgrounds.renderNewForm);
 
 // Must come before '/:id', or 'locate' would be read as a campground id
 router.get('/locate', isLoggedIn, catchAsync(campgrounds.locate));
@@ -28,7 +39,7 @@ router
   .put(
     isLoggedIn,
     isAuthor,
-    upload.array('image'),
+    uploadPhotos,
     validateCampground,
     catchAsync(campgrounds.updateCampground)
   )
