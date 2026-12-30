@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Review = require('./review');
+const images = require('../utils/images');
+const { FACILITIES, PITCHES, ADDED_BY } = require('../utils/campOptions');
 const Schema = mongoose.Schema;
 
 const ImageSchema = new Schema({
@@ -7,58 +9,47 @@ const ImageSchema = new Schema({
   filename: String,
 });
 
-ImageSchema.virtual('thumbnail').get(function () {
-  return this.url.replace('/upload', '/upload/w_200');
-});
+for (const size of ['thumbnail', 'card', 'large']) {
+  ImageSchema.virtual(size).get(function () {
+    return images[size](this.url);
+  });
+}
 
-ImageSchema.virtual('card').get(function () {
-  return this.url.replace(
-    '/upload',
-    '/upload/c_fill,g_auto,w_600,h_450,f_auto,q_auto'
-  );
-});
-
-const opts = { toJSON: { virtuals: true } };
-
-const CampgroundSchema = new Schema(
-  {
-    title: String,
-    images: [ImageSchema],
-    geometry: {
-      type: {
-        type: String,
-        enum: ['Point'],
-        required: true,
-      },
-      coordinates: {
-        type: [Number],
-        required: true,
-      },
+const CampgroundSchema = new Schema({
+  title: String,
+  images: [ImageSchema],
+  geometry: {
+    type: {
+      type: String,
+      enum: ['Point'],
+      required: true,
     },
-    price: Number,
-    description: String,
-    location: String,
-    author: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
+    coordinates: {
+      type: [Number],
+      required: true,
     },
-    reviews: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: 'Review',
-      },
-    ],
   },
-  opts
-);
-
-const escapeHTML = (text) =>
-  String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-CampgroundSchema.virtual('properties.popUpMarkup').get(function () {
-  return `
-  <a href="/campgrounds/${this._id}">${escapeHTML(this.title)}</a>
-  <p class="fw-light">${escapeHTML(this.description.substring(0, 30))}...</p>`;
+  price: Number, // euros per night
+  description: String,
+  location: String,
+  // Optional details. Campgrounds saved before these existed simply don't have
+  // them, and the pages say "not stated".
+  facilities: [{ type: String, enum: FACILITIES }],
+  pitches: [{ type: String, enum: PITCHES }],
+  seasonFrom: { type: Number, min: 1, max: 12 }, // months
+  seasonTo: { type: Number, min: 1, max: 12 },
+  addedBy: { type: String, enum: ADDED_BY },
+  website: String,
+  author: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+  },
+  reviews: [
+    {
+      type: Schema.Types.ObjectId,
+      ref: 'Review',
+    },
+  ],
 });
 
 CampgroundSchema.post('findOneAndDelete', async function (doc) {

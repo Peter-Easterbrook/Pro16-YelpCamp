@@ -1,0 +1,2 @@
+<%# expects: price (number or missing) %>
+<span class="cp-price"><% if (typeof price === 'number') { %><%= money(price) %> <small><%= t('common.night') %></small><% } else { %><small><%= t('common.noPrice') %></small><% } %></span>

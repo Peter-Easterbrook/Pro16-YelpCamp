@@ -1,0 +1,6 @@
+<%# expects: avg (number or null), count %>
+<span class="cp-rating">
+  <% if (count) { %><%- include('star') %><span class="visually-hidden"><%= t('rating.label', { r: num(avg) }) %></span><span aria-hidden="true"><%= num(avg) %></span>
+  <small class="visually-hidden"><%= reviews(count) %></small><small aria-hidden="true">(<%= count %>)</small>
+  <% } else { %><small><%= reviews(0) %></small><% } %>
+</span>

@@ -1,36 +1,17 @@
-<% layout('layouts/boilerplate')%>
-
-<div class="d-flex text-center">
-  <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-    <div class="card m-auto bg-dark shadow" style="width: 18rem">
-      <div class="card text-center bg-dark">
-        <h3 class="card-header text-light">About</h3>
-        <div class="card-body text-light">
-          <p class="card-title text-light fw-lighter">Made with:</p>
-
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item bg-dark bg-gradient text-light">
-              Embedded JS Templating
-            </li>
-            <li class="list-group-item bg-dark bg-gradient text-light">NodeJS</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">MapBox</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Cloudinary</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">ExpressJS</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Helmet</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">JOI</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Mongoose</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">MongoDB</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Multer</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Passport</li>
-            <li class="list-group-item bg-dark bg-gradient text-light">Sanitize</li>
-          </ul>
-          <a
-            href="https://gateway.onestepweb.dev/"
-            class="btn btn-dark w-100 border-light"
-            >OneStepWeb</a
-          >
-        </div>
-      </div>
+<% layout('layouts/boilerplate') %>
+<% locals.pageTitle = t('nav.about'); %>
+<div class="cp-wrap cp-page cp-stack cp-stack--lg" style="max-width: 52rem">
+  <h1><%= t('nav.about') %></h1>
+  <p class="cp-lead" style="max-width: none"><%= t('about.lead') %></p>
+  <section class="cp-stack cp-stack--sm">
+    <h2><%= t('about.samples') %></h2>
+    <p><%= t('about.samplesText') %></p>
+  </section>
+  <section class="cp-stack">
+    <h2><%= t('about.tech') %></h2>
+    <div class="cp-line" style="gap: 0.5rem">
+      <% for (const name of ['Node.js', 'Express', 'EJS', 'Bootstrap', 'MongoDB', 'Mongoose', 'Mapbox', 'Cloudinary', 'Passport', 'Joi', 'Helmet', 'Multer']) { %><span class="cp-tag"><%= name %></span><% } %>
     </div>
-  </div>
+  </section>
+  <div><a class="cp-btn" href="https://www.onestepweb.dev/"><%= t('about.cta') %></a></div>
 </div>

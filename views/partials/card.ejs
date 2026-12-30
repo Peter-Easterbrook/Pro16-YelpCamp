@@ -1,0 +1,17 @@
+<%# expects: camp (a result of utils/campgroundSearch.js), level (heading level) %>
+<article class="cp-card" data-camp="<%= camp._id %>">
+  <img class="cp-card__img" loading="lazy" width="600" height="450" alt="" src="<%= camp.image ? images.card(camp.image) : images.PLACEHOLDER %>" />
+  <div class="cp-card__body">
+    <h<%= level %> class="cp-card__title"><a href="/campgrounds/<%= camp._id %>"><%= camp.title %></a></h<%= level %>>
+    <p class="cp-muted cp-small"><%= camp.location %></p>
+    <div class="cp-line cp-between">
+      <%- include('price', { price: camp.price }) %>
+      <%- include('rating', { avg: camp.ratingAvg, count: camp.ratingCount }) %>
+    </div>
+    <% if (camp.facilities?.length) { %>
+    <div class="cp-line" style="gap: 0.375rem">
+      <% for (const f of camp.facilities) { %><span class="cp-tag"><%= t(`fac.${f}`) %></span><% } %>
+    </div>
+    <% } %>
+  </div>
+</article>

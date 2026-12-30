@@ -45,7 +45,7 @@ const storage = new CloudinaryStorage({
   params: {
     folder: 'YelpCamp',
     allowedFormats: ['jpg', 'png', 'jpeg'],
-    transformation: [{ width: 500, height: 500, crop: 'limit' }],
+    transformation: [{ width: 1600, height: 1600, crop: 'limit' }],
   },
 });
 

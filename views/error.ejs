@@ -1,16 +1,10 @@
-<% layout('layouts/boilerplate')%>
-<div class="row">
-  <div class="col-md-10 offset-md-1 col-lg-8 offset-lg-2 col-xl-6 offset-xl-3">
-    <div class="alert alert-danger" role="alert">
-      <h4 class="alert-heading"><%=err.message%></h4>
-      <% if (err.statusCode === 404) { %>
-      <p class="mb-0">The page you're looking for doesn't exist.</p>
-      <% } %>
-      <hr />
-      <a href="/campgrounds" class="alert-link">Back to all campgrounds</a>
-      <% if (process.env.NODE_ENV !== "production" && !(err.statusCode < 500)) { %>
-      <pre class="mt-3 small"><%= err.stack %></pre>
-      <% } %>
-    </div>
-  </div>
+<% layout('layouts/boilerplate') %>
+<% const missing = err.statusCode === 404; locals.pageTitle = t(missing ? 'error.notFoundTitle' : 'error.generalTitle'); %>
+<div class="cp-wrap cp-page cp-stack" style="justify-items: start">
+  <h1><%= locals.pageTitle %></h1>
+  <p class="cp-lead"><%= t(missing ? 'error.notFoundText' : 'error.generalText') %></p>
+  <a class="cp-btn" href="/campgrounds"><%= t('home.all') %></a>
+  <% if (process.env.NODE_ENV !== 'production' && !(err.statusCode < 500)) { %>
+  <pre class="cp-small w-100"><%= err.stack %></pre>
+  <% } %>
 </div>

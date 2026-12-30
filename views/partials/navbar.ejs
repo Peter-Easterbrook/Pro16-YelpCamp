@@ -1,32 +1,25 @@
-<nav class="navbar navbar-sky sticky-top navbar-expand-lg" data-bs-theme="light">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/">YelpCamp</a>
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavAltMarkup"
-      aria-controls="navbarNavAltMarkup"
-      aria-expanded="false"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/">Home</a>
-        <a class="nav-link" href="/campgrounds">Campgrounds</a>
-        <a class="nav-link" href="/campgrounds/new">New Campground</a>
-        <a class="nav-link" href="/about">About</a>
-      </div>
-      <div class="navbar-nav ms-auto">
-      <% if (typeof currentUser === 'undefined' || !currentUser) { %>
-        <a class="nav-link" href="/login">Login</a>
-        <a class="nav-link" href="/register">Register</a>
-        <% } else {%>
-        <a class="nav-link" href="/logout">Logout</a>
-        <% } %>
-      </div>
+<% const here = (path) => (currentPath === path ? 'aria-current="page"' : ''); %>
+<header class="cp-header">
+  <div class="cp-wrap cp-wrap--wide cp-header__bar">
+    <a class="cp-logo" href="/"><img src="/images/logo-on-blue.svg" alt="Campingplatz-portal" width="320" height="46" /></a>
+    <nav class="cp-nav collapse" id="main-nav" aria-label="<%= t('nav.main') %>">
+      <a href="/campgrounds" <%- here('/campgrounds') %>><%= t('nav.camps') %></a>
+      <a href="/about" <%- here('/about') %>><%= t('nav.about') %></a>
+      <% if (!currentUser) { %>
+      <a href="/login" <%- here('/login') %>><%= t('nav.login') %></a>
+      <a href="/register" <%- here('/register') %>><%= t('nav.register') %></a>
+      <% } else { %>
+      <a href="/logout"><%= t('nav.logout') %></a>
+      <% } %>
+      <a class="cp-in-menu" href="/campgrounds/new" <%- here('/campgrounds/new') %>><%= t('nav.add') %></a>
+    </nav>
+    <div class="cp-switch" role="group" aria-label="Sprache / Language">
+      <a href="<%= langUrl('de') %>" lang="de" rel="nofollow" aria-label="Deutsch" <%- lang === 'de' ? 'aria-current="true"' : '' %>>DE</a>
+      <a href="<%= langUrl('en') %>" lang="en" rel="nofollow" aria-label="English" <%- lang === 'en' ? 'aria-current="true"' : '' %>>EN</a>
     </div>
+    <a class="cp-btn cp-in-bar" href="/campgrounds/new"><%= t('nav.add') %></a>
+    <button class="cp-burger" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1f242d" stroke-width="2.4" stroke-linecap="round" /></svg>
+    </button>
   </div>
-</nav>
+</header>

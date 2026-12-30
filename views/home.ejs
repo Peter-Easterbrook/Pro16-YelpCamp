@@ -1,79 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>YelpCamp</title>
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/favicon/apple-touch-icon.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/favicon/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon/favicon-16x16.png"
-    />
-    <link rel="manifest" href="/favicon/site.webmanifest" />
-    <meta name="theme-color" content="#212529" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
-    />
-    <link rel="stylesheet" href="/stylesheets/home.css" />
-  </head>
-
-  <body class="d-flex text-center text-white bg-dark">
-    <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-      <header class="mb-auto">
-        <div>
-          <h3 class="float-md-start mb-0">YelpCamp</h3>
-          <nav class="nav nav-masthead justify-content-center float-md-end">
-            <a class="nav-link active" aria-current="page" href="#">Home</a>
-            <a class="nav-link" href="/campgrounds">Campgrounds</a>
-            <a class="nav-link" href="/about">About</a>
-            <% if(!currentUser) { %>
-            <a class="nav-link" href="/login">Login</a>
-            <a class="nav-link" href="/register">Register</a>
-            <% } else { %>
-            <a class="nav-link" href="/logout">Logout</a>
-            <% } %>
-          </nav>
+<% layout('layouts/boilerplate') %>
+<% locals.usesMap = true; %>
+<section class="cp-contours">
+  <div class="cp-wrap cp-hero">
+    <div class="cp-stack">
+      <h1><%= t('home.title') %></h1>
+      <p class="cp-lead"><%= t('home.lead') %></p>
+      <form action="/campgrounds" class="cp-field" role="search" style="max-width: 34rem">
+        <label for="q"><%= t('search.label') %></label>
+        <div class="cp-search">
+          <input class="cp-input" id="q" name="q" type="search" maxlength="100" placeholder="<%= t('search.placeholder') %>" />
+          <button class="cp-btn"><%= t('search.go') %></button>
         </div>
-      </header>
-      <main class="px-3">
-        <h1 class="pb-5">YelpCamp</h1>
-        <p class="lead pb-2">Welcome to YelpCamp!</p>
-        <p class="lead">Jump right in and explore our many campgrounds.</p>
-        <p class="lead pb-5">
-          Feel free to share some of your own and comment on others!
-        </p>
-        <a href="/campgrounds" class="btn btn-lg btn-secondary bg-white"
-          >View Campgrounds</a
-        >
-      </main>
-
-      <footer class="mt-auto text-white-70">
-        <a href="https://gateway.onestepweb.dev/" class="text-white-70"
-          >OneStepWeb</a
-        >
-        &copy; <%= new Date().getFullYear() %>
-      </footer>
+      </form>
     </div>
+    <%- include('partials/globe', { home: true }) %>
+  </div>
+</section>
 
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-      crossorigin="anonymous"
-    ></script>
-  </body>
-</html>
+<% if (top.length) { %>
+<section class="cp-wrap cp-section cp-stack">
+  <div class="cp-line cp-between">
+    <h2><%= t('home.top') %></h2>
+    <a href="/campgrounds" class="fw-semibold"><%= t('home.all') %></a>
+  </div>
+  <div class="cp-grid-3">
+    <% for (const camp of top) { %><%- include('partials/card', { camp, level: 3 }) %><% } %>
+  </div>
+</section>
+<% } %>
+
+<section class="cp-band">
+  <div class="cp-wrap cp-section cp-line cp-between">
+    <div class="cp-stack cp-stack--sm" style="max-width: 40rem">
+      <h2><%= t('home.own') %></h2>
+      <p><%= t('home.ownText') %></p>
+    </div>
+    <a class="cp-btn" href="/campgrounds/new"><%= t('nav.add') %></a>
+  </div>
+</section>

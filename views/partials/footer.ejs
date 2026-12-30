@@ -1,15 +1,10 @@
-<footer class="footer bg-sky py-2 mt-auto">
-  <div class="container-fluid d-flex justify-content-end align-items-center gap-2">
-    <span>
-      OneStepWeb &copy; <%= new Date().getFullYear() %>
-    </span>
-    <a href="https://gateway.onestepweb.dev/" class="d-inline-flex">
-      <img
-        src="/images/osw-logo-80.png"
-        alt="OneStepWeb"
-        width="40"
-        height="40"
-      />
+<footer class="cp-footer">
+  <div class="cp-wrap cp-footer__bar">
+    <img class="cp-footer__logo" src="/images/logo-on-dark.svg" alt="Campingplatz-portal" width="306" height="44" />
+    <p class="cp-small" style="max-width: 29rem"><%= t('footer.sample') %></p>
+    <a class="cp-studio" href="https://www.onestepweb.dev/">
+      <img src="/images/osw-logo-26.png" alt="" width="72" height="72" loading="lazy" />
+      <span><%= t('footer.studio') %></span>
     </a>
   </div>
 </footer>

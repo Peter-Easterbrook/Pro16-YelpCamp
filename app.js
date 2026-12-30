@@ -21,6 +21,10 @@ const userRoutes = require('./routes/users');
 const campgroundRoutes = require('./routes/campgrounds');
 const reviewRoutes = require('./routes/reviews');
 const { MongoStore } = require('connect-mongo');
+const i18n = require('./utils/i18n');
+const catchAsync = require('./utils/catchAsync');
+const campgrounds = require('./controllers/campgrounds');
+const { FACILITIES, PITCHES } = require('./utils/campOptions');
 
 const dbUrl = process.env.MONGODB_URL || 'mongodb://localhost:27017/yelp-camp';
 
@@ -45,9 +49,13 @@ app.use((req, res, next) => {
   next();
 });
 
+app.locals.FACILITIES = FACILITIES;
+app.locals.PITCHES = PITCHES;
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(i18n);
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
-app.use(express.static(path.join(__dirname, 'public')));
 
 // Custom mongo sanitize middleware (Express 5 compatible)
 const sanitize = (obj) => {
@@ -111,17 +119,12 @@ app.use(flash());
 const scriptSrcUrls = [
   'https://api.tiles.mapbox.com/',
   'https://api.mapbox.com/',
-  'https://kit.fontawesome.com/',
-  'https://cdnjs.cloudflare.com/',
   'https://cdn.jsdelivr.net',
   'https://res.cloudinary.com/onestep-webdev/',
 ];
 const styleSrcUrls = [
-  'https://kit-free.fontawesome.com/',
   'https://api.mapbox.com/',
   'https://api.tiles.mapbox.com/',
-  'https://fonts.googleapis.com/',
-  'https://use.fontawesome.com/',
   'https://cdn.jsdelivr.net',
 ];
 const connectSrcUrls = [
@@ -148,7 +151,6 @@ app.use(
           'blob:',
           'data:',
           'https://res.cloudinary.com/onestep-webdev/', //SHOULD MATCH YOUR CLOUDINARY ACCOUNT!
-          'https://images.unsplash.com/',
         ],
         fontSrc: ["'self'", ...fontSrcUrls],
         mediaSrc: ['https://res.cloudinary.com/onestep-webdev/'],
@@ -181,9 +183,7 @@ app.use('/', userRoutes);
 app.use('/campgrounds', campgroundRoutes);
 app.use('/campgrounds/:id/reviews', reviewRoutes);
 
-app.get('/', (req, res) => {
-  res.render('home');
-});
+app.get('/', catchAsync(campgrounds.home));
 app.get('/about', (req, res) => {
   res.render('about');
 });
@@ -199,7 +199,6 @@ app.use((err, req, res, next) => {
     err = new ExpressError('Page Not Found', 404);
   }
   const { statusCode = 500 } = err;
-  if (!err.message) err.message = 'Oh No, Something Went Wrong!';
   // Only log server errors, not 404s
   if (statusCode >= 500) {
     console.error('Error:', err.message);

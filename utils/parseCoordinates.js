@@ -8,7 +8,7 @@
 //
 // Returns { lat, lng, ambiguous } for a valid pair, null when the text isn't a coordinate
 // pair at all (so it should be geocoded as a place name), or { error } when it
-// looks like coordinates but can't be valid ones.
+// looks like coordinates but can't be valid ones (a key from locales/*.json).
 
 const NUM = String.raw`([NSEW])?\s*(-?\d+(?:\.\d+)?)\s*°?\s*([NSEW])?`;
 const PAIR = new RegExp(String.raw`^\s*${NUM}\s*[,;\s]\s*${NUM}\s*$`, 'i');
@@ -22,7 +22,7 @@ const parseCoordinates = (text) => {
     { value: Number(m[5]), dir: (m[4] || m[6] || '').toUpperCase() },
   ];
   if (parts.some((p) => p.dir && p.value < 0)) {
-    return { error: 'Use either a minus sign or N/S/E/W, not both.' };
+    return { error: 'error.coordSign' };
   }
   for (const p of parts) {
     if (p.dir === 'S' || p.dir === 'W') p.value = -p.value;
@@ -37,10 +37,10 @@ const parseCoordinates = (text) => {
   else if (Math.abs(parts[0].value) > 90) [lng, lat] = parts;
   else [lat, lng] = parts;
 
-  if (isLat(lat) && isLat(lng)) return { error: 'Give one latitude (N/S) and one longitude (E/W).' };
-  if (isLng(lat) && isLng(lng)) return { error: 'Give one latitude (N/S) and one longitude (E/W).' };
+  if (isLat(lat) && isLat(lng)) return { error: 'error.coordPair' };
+  if (isLng(lat) && isLng(lng)) return { error: 'error.coordPair' };
   if (Math.abs(lat.value) > 90 || Math.abs(lng.value) > 180) {
-    return { error: 'Those coordinates are out of range.' };
+    return { error: 'error.coordRange' };
   }
   // Without letters, two values that both fit as a latitude could be either way round
   const ambiguous =

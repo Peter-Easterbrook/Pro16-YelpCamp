@@ -1,21 +1,21 @@
-mapboxgl.accessToken = mapToken;
-const map = new mapboxgl.Map({
-  container: 'map',
-  style: 'mapbox://styles/mapbox/outdoors-v12', // stylesheet location
-  center: campground.geometry.coordinates, // starting position [lng, lat]
-  zoom: 10, // starting zoom
-});
-
-map.addControl(new mapboxgl.NavigationControl());
-
-const escapeHTML = (text) =>
-  String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-new mapboxgl.Marker()
-  .setLngLat(campground.geometry.coordinates)
-  .setPopup(
-    new mapboxgl.Popup({ offset: 25 }).setHTML(
-      `<h3>${escapeHTML(campground.title)}</h3><p>${escapeHTML(campground.location)}</p>`
-    )
-  )
-  .addTo(map);
+// The small map on a campground's page. Expects `mapToken` and `campground`.
+try {
+  mapboxgl.accessToken = mapToken;
+  const map = new mapboxgl.Map({
+    container: 'map',
+    style: 'mapbox://styles/mapbox/outdoors-v12',
+    center: campground.coordinates, // [lng, lat]
+    zoom: 10,
+    cooperativeGestures: true, // so the page can still be scrolled past the map
+  });
+  map.addControl(new mapboxgl.NavigationControl());
+  new mapboxgl.Marker({ color: '#1f242d' })
+    .setLngLat(campground.coordinates)
+    .setPopup(new mapboxgl.Popup({ offset: 25 }).setText(campground.title))
+    .addTo(map);
+} catch {
+  const message = document.createElement('p');
+  message.className = 'cp-map-failed';
+  message.textContent = campground.failed;
+  document.getElementById('map').replaceChildren(message);
+}
