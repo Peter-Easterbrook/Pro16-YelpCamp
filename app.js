@@ -56,17 +56,20 @@ app.locals.PITCHES = PITCHES;
 app.locals.REGIONS = REGIONS;
 app.locals.images = require('./utils/images');
 
-// Styles and scripts get the release in their address, so browsers can keep
-// them without asking again on every page and still fetch each new release.
-// Locally they are always asked for again.
+// Pictures, styles and scripts get the release in their address, so browsers
+// can keep them without asking again and still fetch each new release. Anything
+// asked for without it is checked for changes every time; otherwise a browser
+// shows an old logo for as long as it was told to keep it.
 const release = process.env.RENDER_GIT_COMMIT?.slice(0, 8) ?? Date.now().toString(36);
-app.locals.asset = (file) => (process.env.NODE_ENV === 'production' ? `${file}?v=${release}` : file);
+app.locals.asset = (file) => `${file}?v=${release}`;
 
 app.use(
   express.static(path.join(__dirname, 'public'), {
     setHeaders: (res, file) => {
-      if (res.req.query.v) res.set('Cache-Control', 'public, max-age=31536000, immutable');
-      else if (/\.(woff2|svg|png)$/.test(file)) res.set('Cache-Control', 'public, max-age=86400');
+      const versioned = process.env.NODE_ENV === 'production' && res.req.query.v;
+      if (versioned) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (file.endsWith('.woff2')) res.set('Cache-Control', 'public, max-age=86400');
+      else res.set('Cache-Control', 'no-cache');
     },
   }),
 );
@@ -178,6 +181,11 @@ app.use(
       },
     },
     crossOriginEmbedderPolicy: false,
+    // Helmet's default never says where a request comes from. The public Mapbox
+    // token only works from our own address, so Mapbox refused map tiles (403)
+    // that it didn't happen to have in its cache. Other sites get the address
+    // without the path.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   }),
 );
 

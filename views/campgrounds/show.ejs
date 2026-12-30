@@ -59,7 +59,7 @@
       <p class="cp-muted cp-small"><%= t(`camp.by.${campground.addedBy ?? 'unknown'}`, { name: nameOf(campground.author) }) %></p>
 
       <% if (mine(campground)) { %>
-      <div class="cp-line">
+      <div class="cp-actions">
         <a class="cp-btn cp-btn--line" href="/campgrounds/<%= campground._id %>/edit"><%= t('camp.edit') %></a>
         <form action="/campgrounds/<%= campground._id %>?_method=DELETE" method="POST" data-confirm="<%= t('camp.deleteConfirm') %>">
           <button class="cp-btn cp-btn--danger"><%= t('camp.delete') %></button>
@@ -90,7 +90,7 @@
               <textarea class="cp-input" id="message" name="message" rows="4" required aria-describedby="message-error"></textarea>
               <p class="cp-error" id="message-error" hidden><%= t('error.message') %></p>
             </div>
-            <div><button class="cp-btn cp-btn--line"><%= t('enquiry.send') %></button></div>
+            <div class="cp-actions"><button class="cp-btn cp-btn--line"><%= t('enquiry.send') %></button></div>
           </form>
         </details>
       </section>
@@ -141,7 +141,7 @@
         </div>
         <p class="cp-prose"><%= review.body %></p>
         <% if (mine(review)) { %>
-        <form action="/campgrounds/<%= campground._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" data-confirm="<%= t('review.deleteConfirm') %>">
+        <form action="/campgrounds/<%= campground._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" class="cp-actions" data-confirm="<%= t('review.deleteConfirm') %>">
           <button class="cp-btn cp-btn--danger cp-btn--sm"><%= t('review.delete') %></button>
         </form>
         <% } %>

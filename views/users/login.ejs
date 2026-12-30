@@ -5,7 +5,7 @@
     <h1><%= t('nav.login') %></h1>
     <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>
     <%- include('_field', { name: 'password', type: 'password', autocomplete: 'current-password' }) %>
-    <button class="cp-btn"><%= t('nav.login') %></button>
+    <div class="cp-actions"><button class="cp-btn"><%= t('nav.login') %></button></div>
     <p><%= t('user.noAccount') %> <a href="/register"><%= t('nav.register') %></a></p>
   </form>
 </div>
