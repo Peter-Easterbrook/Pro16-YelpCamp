@@ -1,61 +1,12 @@
-<% layout('layouts/boilerplate')%>
-<div class="auth-page mx-auto my-3">
-      <div class="card bg-dark bg-gradient shadow-sm">
-        <img
-          src="https://res.cloudinary.com/onestep-webdev/image/upload/v1662570013/YelpCamp/jsxpqi5agjviidwqiggg.jpg"
-          alt=""
-          class="card-img-top"
-        />
-        <div class="card-body">
-          <h5 class="card-title text-light">Register</h5>
-          <form
-            action="/register"
-            method="POST"
-            class="validated-form"
-            novalidate
-          >
-            <div class="mb-3">
-              <label class="form-label text-light" for="username"
-                >Username</label
-              >
-              <input
-                class="form-control"
-                type="text"
-                id="username"
-                name="username"
-                required
-                autofocus
-              />
-              <div class="valid-feedback text-light">Looks good!</div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label text-light" for="email">Email</label>
-              <input
-                class="form-control"
-                type="email"
-                id="email"
-                name="email"
-                required
-              />
-              <div class="valid-feedback text-light">Looks good!</div>
-            </div>
-            <div class="mb-3">
-              <label class="form-label text-light" for="password"
-                >Password</label
-              >
-              <input
-                class="form-control"
-                type="password"
-                id="password"
-                name="password"
-                required
-              />
-              <div class="valid-feedback text-light">Looks good!</div>
-            </div>
-            <button class="btn btn-success w-100 shadow-sm">
-              Register
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
+<% layout('layouts/boilerplate') %>
+<% locals.pageTitle = t('nav.register'); %>
+<div class="cp-wrap cp-page">
+  <form action="/register" method="POST" class="cp-panel cp-form--narrow cp-stack mx-auto" data-check>
+    <h1><%= t('nav.register') %></h1>
+    <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>
+    <%- include('_field', { name: 'email', type: 'email', autocomplete: 'email' }) %>
+    <%- include('_field', { name: 'password', type: 'password', autocomplete: 'new-password' }) %>
+    <button class="cp-btn"><%= t('nav.register') %></button>
+    <p><%= t('user.haveAccount') %> <a href="/login"><%= t('nav.login') %></a></p>
+  </form>
+</div>

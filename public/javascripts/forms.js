@@ -1,0 +1,64 @@
+// Forms with data-check: shows each field's message (the element named in
+// aria-describedby whose id ends in -error) instead of the browser's own
+// bubbles. Forms with data-confirm ask before sending.
+(() => {
+  const errorFor = (field) => {
+    const id = field.getAttribute('aria-describedby')?.split(' ').find((i) => i.endsWith('-error'));
+    return id && document.getElementById(id);
+  };
+
+  // The server refuses < and >, so say so before anything is sent
+  const hasTags = (field) => Boolean(field.dataset.tags) && /[<>]/.test(field.value);
+  const isValid = (field) => {
+    const blank = field.required && typeof field.value === 'string' && !field.value.trim();
+    return field.validity.valid && !blank && !hasTags(field);
+  };
+
+  const check = (field) => {
+    const message = errorFor(field);
+    if (!message) return true;
+    message.dataset.usual ??= field.dataset.usual ?? message.textContent;
+    const valid = isValid(field);
+    message.textContent = hasTags(field) ? field.dataset.tags : message.dataset.usual;
+    message.hidden = valid;
+    if (valid) field.removeAttribute('aria-invalid');
+    else field.setAttribute('aria-invalid', 'true');
+    return valid;
+  };
+
+  // Both or neither end of the season
+  const checkSeason = (form) => {
+    const [from, to] = [form.querySelector('#seasonFrom'), form.querySelector('#seasonTo')];
+    if (!from) return true;
+    const valid = Boolean(from.value) === Boolean(to.value);
+    errorFor(from).hidden = valid;
+    for (const field of [from, to]) field.toggleAttribute('aria-invalid', false);
+    if (!valid) (from.value ? to : from).setAttribute('aria-invalid', 'true');
+    return valid;
+  };
+
+  for (const form of document.querySelectorAll('form[data-check]')) {
+    form.noValidate = true;
+    const fields = [...form.elements].filter((f) => f.name && !f.id.startsWith('season') && errorFor(f));
+    form.addEventListener('submit', (event) => {
+      const bad = fields.filter((field) => !check(field));
+      const seasonOk = checkSeason(form);
+      if (!bad.length && seasonOk) return;
+      event.preventDefault();
+      (bad[0] ?? form.querySelector('select[aria-invalid]')).focus();
+    });
+    // Once a message is showing, take it away as soon as the field is right
+    form.addEventListener('input', ({ target }) => {
+      const message = errorFor(target);
+      if (!message || message.hidden) return;
+      if (target.id.startsWith('season')) checkSeason(form);
+      else check(target);
+    });
+  }
+
+  for (const form of document.querySelectorAll('form[data-confirm]')) {
+    form.addEventListener('submit', (event) => {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  }
+})();

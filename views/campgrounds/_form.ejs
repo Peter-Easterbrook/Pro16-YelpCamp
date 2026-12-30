@@ -1,0 +1,111 @@
+<%#
+  The add and edit form. Expects: campground (saved, or what was typed before an
+  error), errors ({ field: message key }), hadPhotos, action, submit.
+%>
+<%
+  const has = (list, key) => [list ?? []].flat().includes(key);
+  const invalid = (field) => (errors[field] ? 'aria-invalid="true"' : '');
+%>
+<form action="<%= action %>" method="POST" enctype="multipart/form-data" class="cp-panel cp-form cp-stack" data-check>
+  <% if (Object.keys(errors).length) { %><p class="cp-error" role="alert"><%= t('form.fix') %></p><% } %>
+
+  <fieldset class="cp-fieldset">
+    <legend class="cp-legend"><%= t('form.who') %></legend>
+    <div class="cp-grid-2">
+      <% for (const who of ['owner', 'camper']) { %>
+      <label class="cp-choice"><input type="radio" name="campground[addedBy]" value="<%= who %>" <%= campground.addedBy === who ? 'checked' : '' %> /><%= t(`form.${who}`) %></label>
+      <% } %>
+    </div>
+  </fieldset>
+
+  <div class="cp-field">
+    <label for="title"><%= t('form.name') %></label>
+    <input class="cp-input" type="text" id="title" name="campground[title]" value="<%= campground.title %>" required aria-describedby="title-error" data-tags="<%= t('error.tags') %>" <%- invalid('title') %> />
+    <p class="cp-error" id="title-error" <%= errors.title ? '' : 'hidden' %>><%= t(errors.title ?? 'error.title') %></p>
+  </div>
+
+  <div class="cp-field">
+    <label for="location"><%= t('form.location') %></label>
+    <input class="cp-input" type="text" id="location" name="campground[location]" value="<%= campground.location %>" required aria-describedby="location-hint location-error" data-tags="<%= t('error.tags') %>" <%- invalid('location') %> />
+    <p class="cp-muted cp-small" id="location-hint"><%= t('form.locationHint') %></p>
+    <p class="cp-error" id="location-error" <%= errors.location ? '' : 'hidden' %>><%= t(errors.location ?? 'error.location') %></p>
+    <div id="location-preview" aria-live="polite" data-lookup="<%= t('form.lookup') %>" data-pin="<%= t('form.pin') %>" hidden>
+      <div class="cp-preview-map" hidden></div>
+      <div class="cp-line cp-between">
+        <span class="cp-small" data-text></span>
+        <button type="button" class="cp-btn cp-btn--line cp-btn--sm" hidden><%= t('form.swap') %></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cp-field">
+    <label for="price"><%= t('form.price') %></label>
+    <input class="cp-input" type="number" inputmode="decimal" min="0" step="0.01" id="price" name="campground[price]" value="<%= campground.price %>" required aria-describedby="price-error" <%- invalid('price') %> />
+    <p class="cp-error" id="price-error" <%= errors.price ? '' : 'hidden' %>><%= t(errors.price ?? 'error.price') %></p>
+  </div>
+
+  <div class="cp-field">
+    <label for="description"><%= t('form.description') %></label>
+    <textarea class="cp-input" id="description" name="campground[description]" rows="5" required aria-describedby="description-error" data-tags="<%= t('error.tags') %>" <%- invalid('description') %>><%= campground.description %></textarea>
+    <p class="cp-error" id="description-error" <%= errors.description ? '' : 'hidden' %>><%= t(errors.description ?? 'error.description') %></p>
+  </div>
+
+  <% for (const [field, keys, prefix] of [['facilities', FACILITIES, 'fac'], ['pitches', PITCHES, 'pitch']]) { %>
+  <fieldset class="cp-fieldset">
+    <legend class="cp-legend"><%= t(`form.${field}`) %></legend>
+    <div class="cp-chips">
+      <% for (const key of keys) { %>
+      <label class="cp-chip"><input type="checkbox" name="campground[<%= field %>][]" value="<%= key %>" <%= has(campground[field], key) ? 'checked' : '' %> /><span><%= t(`${prefix}.${key}`) %></span></label>
+      <% } %>
+    </div>
+  </fieldset>
+  <% } %>
+
+  <div class="cp-field">
+    <div class="cp-grid-2">
+      <% for (const field of ['seasonFrom', 'seasonTo']) { %>
+      <div class="cp-field">
+        <label for="<%= field %>"><%= t(`form.${field}`) %></label>
+        <select class="cp-input" id="<%= field %>" name="campground[<%= field %>]" aria-describedby="season-error" <%- invalid('season') %>>
+          <option value=""><%= t('camp.notStated') %></option>
+          <% for (let m = 1; m <= 12; m++) { %><option value="<%= m %>" <%= Number(campground[field]) === m ? 'selected' : '' %>><%= month(m) %></option><% } %>
+        </select>
+      </div>
+      <% } %>
+    </div>
+    <p class="cp-error" id="season-error" <%= errors.season ? '' : 'hidden' %>><%= t('error.season') %></p>
+  </div>
+
+  <div class="cp-field">
+    <label for="website"><%= t('form.website') %></label>
+    <input class="cp-input" type="url" id="website" name="campground[website]" value="<%= campground.website %>" placeholder="https://" aria-describedby="website-error" <%- invalid('website') %> />
+    <p class="cp-error" id="website-error" <%= errors.website ? '' : 'hidden' %>><%= t('error.website') %></p>
+  </div>
+
+  <div class="cp-field">
+    <label for="image"><%= t('form.photos') %></label>
+    <input class="cp-input" type="file" id="image" name="image" accept="image/jpeg,image/png" multiple aria-describedby="image-hint" />
+    <p class="cp-muted cp-small" id="image-hint"><%= t('form.photosHint') %></p>
+    <% if (hadPhotos) { %><p class="cp-error"><%= t('form.photosAgain') %></p><% } %>
+  </div>
+
+  <% if (campground.images.length) { %>
+  <fieldset class="cp-fieldset">
+    <legend class="cp-legend"><%= t('form.photosDelete') %></legend>
+    <div class="cp-thumbs">
+      <% campground.images.forEach((img, i) => { %>
+      <label>
+        <img src="<%= img.thumbnail %>" alt="" />
+        <span class="cp-check cp-small"><input type="checkbox" name="deleteImages[]" value="<%= img.filename %>" /><%= t('form.photoN', { n: i + 1 }) %></span>
+      </label>
+      <% }) %>
+    </div>
+  </fieldset>
+  <% } %>
+
+  <div><button class="cp-btn"><%= submit %></button></div>
+</form>
+<script>
+  const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
+</script>
+<script src="/javascripts/locationPreview.js"></script>

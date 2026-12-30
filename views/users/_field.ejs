@@ -1,0 +1,6 @@
+<%# expects: name, type, autocomplete %>
+<div class="cp-field">
+  <label for="<%= name %>"><%= t(`user.${name}`) %></label>
+  <input class="cp-input" type="<%= type %>" id="<%= name %>" name="<%= name %>" autocomplete="<%= autocomplete %>" required aria-describedby="<%= name %>-error" />
+  <p class="cp-error" id="<%= name %>-error" hidden><%= t(`error.${name}`) %></p>
+</div>

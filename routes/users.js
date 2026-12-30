@@ -15,10 +15,11 @@ router
   .get(users.renderLogin)
   .post(
     storeReturnTo,
-    passport.authenticate('local', {
-      failureFlash: true,
-      failureRedirect: '/login',
-    }),
+    (req, res, next) =>
+      passport.authenticate('local', {
+        failureFlash: req.t('flash.loginFailed'),
+        failureRedirect: '/login',
+      })(req, res, next),
     users.login
   );
 
@@ -27,7 +28,7 @@ router.get('/logout', (req, res, next) => {
     if (err) {
       return next(err);
     }
-    req.flash('success', 'Goodbye!');
+    req.flash('success', req.t('flash.goodbye'));
     res.redirect('/campgrounds');
   });
 });

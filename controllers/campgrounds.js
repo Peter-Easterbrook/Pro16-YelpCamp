@@ -5,14 +5,44 @@ const geocoder = mbxGeocoding({ accessToken: mapBoxToken });
 
 const { cloudinary, deleteUploads } = require('../cloudinary');
 const parseCoordinates = require('../utils/parseCoordinates');
+const search = require('../utils/campgroundSearch');
+const images = require('../utils/images');
+const { rejectForm } = require('../middleware');
+
+module.exports.home = async (req, res) => {
+  const camps = await search.find(search.readQuery({}));
+  // Popular: the most reviewed of the well rated ones
+  const top = camps
+    .filter((c) => c.ratingAvg >= 4)
+    .sort((a, b) => b.ratingCount - a.ratingCount)
+    .slice(0, 3);
+  res.render('home', { top, features: search.toFeatures(camps), images });
+};
 
 module.exports.index = async (req, res) => {
-  const campgrounds = await Campground.find({});
-  res.render('campgrounds/index', { campgrounds });
+  const query = search.readQuery(req.query);
+  const highestPrice = await search.highestPrice();
+  // The slider's end position means "any price"
+  if (query.price >= highestPrice) query.price = null;
+  const camps = await search.find(query);
+  const pages = Math.max(1, Math.ceil(camps.length / search.PAGE_SIZE));
+  const page = Math.min(query.page, pages);
+  res.render('campgrounds/index', {
+    query,
+    highestPrice,
+    ratings: search.RATINGS,
+    sorts: search.SORTS,
+    total: camps.length,
+    camps: camps.slice((page - 1) * search.PAGE_SIZE, page * search.PAGE_SIZE),
+    features: search.toFeatures(camps),
+    page,
+    pages,
+    images,
+  });
 };
 
 module.exports.renderNewForm = (req, res) => {
-  res.render('campgrounds/new');
+  res.render('campgrounds/new', { campground: { images: [] }, errors: {}, hadPhotos: false });
 };
 
 // Place names go into the location field, which the Joi escapeHTML rule
@@ -23,15 +53,16 @@ const formatCoordinates = ({ lat, lng }) =>
   `${Math.abs(lat).toFixed(5)}° ${lat < 0 ? 'S' : 'N'}, ` +
   `${Math.abs(lng).toFixed(5)}° ${lng < 0 ? 'W' : 'E'}`;
 
-// Resolves the location field to { geometry, location } or { error }.
+// Resolves the location field to { geometry, location } or { error }, where
+// error is a message key from locales/*.json.
 // Coordinates (in either order) are used exactly as typed, and the stored
 // location text becomes the nearest place name; anything else is geocoded.
-const geocode = async (location) => {
+const geocode = async (location, lang) => {
   const coords = parseCoordinates(location);
   if (coords?.error) return { error: coords.error };
   if (coords) {
     const geoData = await geocoder
-      .reverseGeocode({ query: [coords.lng, coords.lat] })
+      .reverseGeocode({ query: [coords.lng, coords.lat], language: [lang] })
       .send();
     const placeName = geoData.body.features[0]?.place_name;
     return {
@@ -42,11 +73,11 @@ const geocode = async (location) => {
     };
   }
   const geoData = await geocoder
-    .forwardGeocode({ query: location, limit: 1 })
+    .forwardGeocode({ query: location, limit: 1, language: [lang] })
     .send();
   const feature = geoData.body.features[0];
   if (!feature?.geometry) {
-    return { error: 'Could not find that location. Please try a different one.' };
+    return { error: 'error.placeNotFound' };
   }
   return { geometry: feature.geometry, location, match: feature.place_name };
 };
@@ -56,10 +87,10 @@ const geocode = async (location) => {
 module.exports.locate = async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   if (q.length < 2 || q.length > 200) {
-    return res.status(400).json({ error: 'Enter a place name or coordinates.' });
+    return res.status(400).json({ error: req.t('error.placeShort') });
   }
-  const place = await geocode(q);
-  if (place.error) return res.json({ error: place.error });
+  const place = await geocode(q, res.locals.lang);
+  if (place.error) return res.json({ error: req.t(place.error) });
   const [lng, lat] = place.geometry.coordinates;
   res.json({
     lat,
@@ -71,19 +102,24 @@ module.exports.locate = async (req, res) => {
   });
 };
 
-const locationNotFound = async (req, res, redirectUrl, message) => {
-  // Don't leave the just-uploaded images orphaned on Cloudinary
-  await deleteUploads(req.files);
-  req.flash('error', message);
-  res.redirect(redirectUrl);
-};
+// Every editable field is listed, so a box that was unticked or emptied is
+// also cleared in the database
+const formFields = ({ title, price, description, facilities, pitches, seasonFrom, seasonTo, addedBy, website }) => ({
+  title,
+  price,
+  description,
+  facilities: facilities ?? [],
+  pitches: pitches ?? [],
+  seasonFrom,
+  seasonTo,
+  addedBy,
+  website,
+});
 
 module.exports.createCampground = async (req, res) => {
-  const place = await geocode(req.body.campground.location);
-  if (place.error) {
-    return locationNotFound(req, res, '/campgrounds/new', place.error);
-  }
-  const campground = new Campground(req.body.campground);
+  const place = await geocode(req.body.campground.location, res.locals.lang);
+  if (place.error) return rejectForm(req, res, { location: place.error });
+  const campground = new Campground(formFields(req.body.campground));
   campground.geometry = place.geometry;
   campground.location = place.location;
   campground.images = req.files.map((f) => ({
@@ -92,7 +128,7 @@ module.exports.createCampground = async (req, res) => {
   }));
   campground.author = req.user._id;
   await campground.save();
-  req.flash('success', 'Successfully made a new campground!');
+  req.flash('success', req.t('flash.created'));
   res.redirect(`/campgrounds/${campground._id}`);
 };
 
@@ -100,26 +136,31 @@ module.exports.showCampground = async (req, res) => {
   const campground = await Campground.findById(req.params.id)
     .populate({
       path: 'reviews',
-      populate: {
-        path: 'author',
-      },
+      options: { sort: { _id: -1 } },
+      // Names only: email addresses must never reach the page
+      populate: { path: 'author', select: 'username' },
     })
-    .populate('author');
+    .populate('author', 'username');
   if (!campground) {
-    req.flash('error', 'Cannot find that campground!');
+    req.flash('error', req.t('flash.noCamp'));
     return res.redirect('/campgrounds');
   }
-  res.render('campgrounds/show', { campground });
+  const ratings = campground.reviews.map((r) => r.rating);
+  res.render('campgrounds/show', {
+    campground,
+    ratingAvg: ratings.length ? ratings.reduce((a, b) => a + b) / ratings.length : null,
+    placeholder: images.PLACEHOLDER,
+  });
 };
 
 module.exports.renderEditForm = async (req, res) => {
   const { id } = req.params;
   const campground = await Campground.findById(id);
   if (!campground) {
-    req.flash('error', 'Cannot find that campground!');
+    req.flash('error', req.t('flash.noCamp'));
     return res.redirect('/campgrounds');
   }
-  res.render('campgrounds/edit', { campground });
+  res.render('campgrounds/edit', { campground, errors: {}, hadPhotos: false });
 };
 
 module.exports.updateCampground = async (req, res) => {
@@ -128,12 +169,10 @@ module.exports.updateCampground = async (req, res) => {
   const { location } = req.body.campground;
   let place;
   if (location !== campground.location) {
-    place = await geocode(location);
-    if (place.error) {
-      return locationNotFound(req, res, `/campgrounds/${id}/edit`, place.error);
-    }
+    place = await geocode(location, res.locals.lang);
+    if (place.error) return rejectForm(req, res, { location: place.error });
   }
-  campground.set(req.body.campground);
+  campground.set(formFields(req.body.campground));
   if (place) {
     campground.geometry = place.geometry;
     campground.location = place.location;
@@ -149,13 +188,13 @@ module.exports.updateCampground = async (req, res) => {
   await Promise.all(
     toDelete.map((img) => cloudinary.uploader.destroy(img.filename))
   );
-  req.flash('success', 'Successfully updated campground!');
+  req.flash('success', req.t('flash.updated'));
   res.redirect(`/campgrounds/${campground._id}`);
 };
 
 module.exports.deleteCampground = async (req, res) => {
   const { id } = req.params;
   await Campground.findByIdAndDelete(id);
-  req.flash('success', 'Successfully deleted campground');
+  req.flash('success', req.t('flash.deleted'));
   res.redirect('/campgrounds');
 };

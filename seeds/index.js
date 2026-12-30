@@ -1,57 +1,60 @@
+// Fills the LOCAL database with sample campgrounds and reviews. Wipes the
+// campgrounds collection first, and the reviews that belonged to it.
+//   node seeds/index.js
 const mongoose = require('mongoose');
-const cities = require('./cities');
-const { places, descriptors } = require('./seedHelpers');
 const Campground = require('../models/campground');
+const Review = require('../models/review');
+const User = require('../models/user');
+const { campgrounds, reviews, image } = require('./samples');
 
-mongoose.connect('mongodb://localhost:27017/yelp-camp');
+// Test accounts for the local database only
+const USERS = ['demo-betreiber', 'demo-camper'];
+const PASSWORD = 'lokal-testen';
 
-const db = mongoose.connection;
-
-db.on('error', console.error.bind(console, 'connection error:'));
-db.once('open', () => {
-  console.log('Database connected');
-});
-
-const sample = (array) => array[Math.floor(Math.random() * array.length)];
+const findOrCreate = async (username) =>
+  (await User.findOne({ username })) ??
+  User.register(new User({ username, email: `${username}@example.com` }), PASSWORD);
 
 const seedDB = async () => {
+  const [owner, camper] = [await findOrCreate(USERS[0]), await findOrCreate(USERS[1])];
+  const old = await Campground.find({}, 'reviews');
+  await Review.deleteMany({ _id: { $in: old.flatMap((c) => c.reviews) } });
   await Campground.deleteMany({});
-  for (let i = 0; i < 200; i++) {
-    const random1000 = Math.floor(Math.random() * 1000);
-    const price = Math.floor(Math.random() * 20) + 10;
-    const camp = new Campground({
-      // author: '5c8f8f8f8f8f8f8f8f8f8f8',
-      author: '6300a3b7eec7af8c4833a71d',
-      location: `${cities[random1000].city}, ${cities[random1000].state}`,
-      title: `${sample(descriptors)} ${sample(places)}`,
-      description:
-        'Lorem ipsum dolor sit amet consectetur adipisicing elit. Quisquam, quidem.',
+
+  for (const [i, sample] of campgrounds.entries()) {
+    const [title, location, coordinates, price, facilities, pitches, season, addedBy, picture, description] = sample;
+    // One to five reviews each; the last sample has none
+    const count = i === campgrounds.length - 1 ? 0 : 1 + ((i * 3) % 5);
+    const written = await Review.insertMany(
+      Array.from({ length: count }, (_, n) => {
+        const [rating, body] = reviews[(i + n) % reviews.length];
+        return { rating, body, author: n % 2 ? owner._id : camper._id };
+      })
+    );
+    await Campground.create({
+      title,
+      location,
       price,
-      geometry: {
-        type: 'Point',
-        coordinates: [
-          cities[random1000].longitude,
-          cities[random1000].latitude,
-        ],
-      },
-      images: [
-        {
-          url: 'https://res.cloudinary.com/onestep-webdev/image/upload/v1661788122/YelpCamp/we9o2kqjnibhm9nutyhw.jpg',
-          filename: 'YelpCamp/we9o2kqjnibhm9nutyhw',
-        },
-        {
-          url: 'https://res.cloudinary.com/onestep-webdev/image/upload/v1661788122/YelpCamp/ru8vudvgojed8owncnii.jpg',
-          filename: 'YelpCamp/ru8vudvgojed8owncnii',
-        },
-        {
-          url: 'https://res.cloudinary.com/onestep-webdev/image/upload/v1661788124/YelpCamp/zpthwqntmmuptd9uflo8.jpg',
-          filename: 'YelpCamp/zpthwqntmmuptd9uflo8',
-        },
-      ],
+      description,
+      facilities,
+      pitches,
+      seasonFrom: season?.[0],
+      seasonTo: season?.[1],
+      addedBy,
+      geometry: { type: 'Point', coordinates },
+      images: [image(picture)],
+      author: addedBy === 'owner' ? owner._id : camper._id,
+      reviews: written.map((r) => r._id),
     });
-    await camp.save();
   }
+  console.log(`Added ${campgrounds.length} sample campgrounds`);
 };
-seedDB().then(() => {
-  mongoose.connection.close();
-});
+
+mongoose
+  .connect('mongodb://localhost:27017/yelp-camp')
+  .then(seedDB)
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => mongoose.disconnect());

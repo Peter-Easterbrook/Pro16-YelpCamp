@@ -4,7 +4,7 @@ const Review = require('../models/review');
 module.exports.createReview = async (req, res) => {
   const campground = await Campground.findById(req.params.id);
   if (!campground) {
-    req.flash('error', 'Cannot find that campground!');
+    req.flash('error', req.t('flash.noCamp'));
     return res.redirect('/campgrounds');
   }
   const review = new Review(req.body.review);
@@ -12,7 +12,7 @@ module.exports.createReview = async (req, res) => {
   campground.reviews.push(review);
   await review.save();
   await campground.save();
-  req.flash('success', 'Created new review!');
+  req.flash('success', req.t('flash.reviewCreated'));
   res.redirect(`/campgrounds/${campground._id}`);
 };
 
@@ -20,6 +20,6 @@ module.exports.deleteReview = async (req, res) => {
   const { id, reviewId } = req.params;
   await Campground.findByIdAndUpdate(id, { $pull: { reviews: reviewId } });
   await Review.findByIdAndDelete(reviewId);
-  req.flash('success', 'Successfully deleted review');
+  req.flash('success', req.t('flash.reviewDeleted'));
   res.redirect(`/campgrounds/${id}`);
 };

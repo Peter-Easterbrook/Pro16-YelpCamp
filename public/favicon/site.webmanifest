@@ -1,25 +1,12 @@
 {
-    "name": "YelpCamp",
-    "short_name": "YelpCamp",
-    "start_url": "/campgrounds",
-    "icons": [
-        {
-            "src": "/favicon/android-chrome-192x192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "/favicon/android-chrome-256x256.png",
-            "sizes": "256x256",
-            "type": "image/png"
-        },
-        {
-            "src": "/favicon/android-chrome-512x512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        }
-    ],
-    "theme_color": "#b8d1f8",
-    "background_color": "#fffff0",
-    "display": "standalone"
+  "name": "Campingplatz-portal",
+  "short_name": "Campingplatz",
+  "start_url": "/campgrounds",
+  "icons": [
+    { "src": "/favicon/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#b8d1f8",
+  "background_color": "#fffff0",
+  "display": "standalone"
 }

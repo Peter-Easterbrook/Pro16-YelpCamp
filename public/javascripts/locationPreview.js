@@ -6,9 +6,9 @@
   const preview = document.querySelector('#location-preview');
   if (!input || !preview) return;
 
-  const mapEl = preview.querySelector('.location-preview__map');
-  const text = preview.querySelector('.location-preview__text');
-  const swapBtn = preview.querySelector('.location-preview__swap');
+  const mapEl = preview.querySelector('.cp-preview-map');
+  const text = preview.querySelector('[data-text]');
+  const swapBtn = preview.querySelector('button');
 
   let map;
   let marker;
@@ -18,7 +18,7 @@
   const show = (message, isError = false) => {
     preview.hidden = false;
     text.textContent = message;
-    text.classList.toggle('text-warning', isError);
+    text.classList.toggle('cp-error', isError);
   };
 
   const hide = () => {
@@ -36,7 +36,7 @@
         zoom,
         interactive: false,
       });
-      marker = new mapboxgl.Marker().setLngLat([lng, lat]).addTo(map);
+      marker = new mapboxgl.Marker({ color: '#1f242d' }).setLngLat([lng, lat]).addTo(map);
     } else {
       map.resize();
       map.jumpTo({ center: [lng, lat], zoom });
@@ -50,7 +50,7 @@
     if (q.length < 2) return hide();
 
     controller = new AbortController();
-    show('Looking up…');
+    show(preview.dataset.lookup);
     swapBtn.hidden = true;
     try {
       const res = await fetch(`/campgrounds/locate?q=${encodeURIComponent(q)}`, {
@@ -65,7 +65,7 @@
       const where = data.coordinates
         ? `${data.place} (${data.coordinates})`
         : data.place;
-      show(`Map pin: ${where}`);
+      show(preview.dataset.pin.replace('{place}', () => where));
       swapBtn.hidden = !data.ambiguous;
       showOnMap(data.lng, data.lat, data.coordinates ? 12 : 9);
     } catch (err) {
