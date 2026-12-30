@@ -1,5 +1,5 @@
 <% for (const [kind, messages] of [['success', success], ['error', error]]) { if (messages.length) { %>
-<div class="cp-wrap">
+<div class="cp-wrap cp-wrap--wide">
   <div class="cp-flash <%= kind === 'error' ? 'cp-flash--error' : '' %>" role="<%= kind === 'error' ? 'alert' : 'status' %>">
     <span><%= messages[0] %></span>
     <button type="button" class="btn-close position-static" data-bs-dismiss="alert" aria-label="<%= t('common.close') %>"></button>

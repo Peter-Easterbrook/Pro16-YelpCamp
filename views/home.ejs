@@ -21,7 +21,7 @@
 <section class="cp-wrap cp-section cp-stack">
   <div class="cp-line cp-between">
     <h2><%= t('home.top') %></h2>
-    <a href="/campgrounds" class="fw-semibold"><%= t('home.all') %></a>
+    <a href="/campgrounds"><%= t('home.all') %></a>
   </div>
   <div class="cp-grid-3">
     <% for (const camp of top) { %><%- include('partials/card', { camp, level: 3 }) %><% } %>

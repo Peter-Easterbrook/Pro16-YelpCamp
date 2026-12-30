@@ -38,7 +38,17 @@ const helpers = (lang) => {
   };
   const reviews = (n) =>
     n === 1 ? t('rating.one') : t(n ? 'rating.many' : 'rating.none', { n });
-  return { t, money, num, month, monthYear, season, reviews };
+  // Mapbox's own button labels and gesture hints
+  const mapControls = () => ({
+    'Map.Title': t('map.name'),
+    'NavigationControl.ZoomIn': t('map.zoomIn'),
+    'NavigationControl.ZoomOut': t('map.zoomOut'),
+    'NavigationControl.ResetBearing': t('map.north'),
+    'ScrollZoomBlocker.CtrlMessage': t('map.ctrlScroll'),
+    'ScrollZoomBlocker.CmdMessage': t('map.cmdScroll'),
+    'TouchPanBlocker.Message': t('map.twoFingers'),
+  });
+  return { t, mapControls, money, num, month, monthYear, season, reviews };
 };
 const byLang = { de: helpers('de'), en: helpers('en') };
 
