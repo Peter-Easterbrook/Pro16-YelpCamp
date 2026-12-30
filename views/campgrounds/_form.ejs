@@ -93,6 +93,7 @@
     <p class="cp-small" id="image-chosen" role="status" data-text="<%= t('form.chosen') %>"></p>
     <div class="cp-thumbs" id="image-previews" data-remove="<%= t('form.removePhoto') %>"></div>
     <p class="cp-muted cp-small" id="image-hint"><%= t('form.photosHint') %></p>
+    <% if (errors.photos) { %><p class="cp-error"><%= t(errors.photos) %></p><% } %>
     <% if (hadPhotos) { %><p class="cp-error"><%= t('form.photosAgain') %></p><% } %>
   </div>
 

@@ -14,6 +14,7 @@
       <div class="cp-line">
         <a href="#reviews" class="cp-plain"><%- include('../partials/rating', { avg: ratingAvg, count: campground.reviews.length }) %></a>
         <span class="cp-muted"><%= campground.location %></span>
+        <% if (campground.onlyFor) { %><span class="cp-tag cp-tag--own"><%= t('demo.onlyYou') %></span><% } %>
       </div>
     </div>
     <div class="cp-line">

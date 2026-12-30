@@ -1,6 +1,11 @@
 <% layout('layouts/boilerplate') %>
 <% locals.pageTitle = t('nav.login'); %>
-<div class="cp-wrap cp-page">
+<div class="cp-wrap cp-page cp-stack">
+  <section class="cp-panel cp-panel--sky cp-form--narrow cp-stack cp-stack--sm cp-centred">
+    <h2><%= t('demo.tryTitle') %></h2>
+    <p><%= t('demo.tryText') %></p>
+    <div class="cp-actions"><%- include('../partials/demoButton') %></div>
+  </section>
   <form action="/login" method="POST" class="cp-panel cp-form--narrow cp-stack cp-centred" data-check>
     <h1><%= t('nav.login') %></h1>
     <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>

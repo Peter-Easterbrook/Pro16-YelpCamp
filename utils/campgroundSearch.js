@@ -3,6 +3,7 @@
 const Campground = require('../models/campground');
 const { Types } = require('mongoose');
 const { FACILITIES } = require('./campOptions');
+const { visibleTo } = require('./visitors');
 const { REGIONS, regionOf, distanceKm } = require('./geo');
 
 const PAGE_SIZE = 24;
@@ -82,10 +83,22 @@ const readQuery = (query) => {
 
 // The pipeline runs as one query, so ratings are always current and older
 // campgrounds need no migration
-const withRatings = (match, then = []) =>
+const withRatings = (match, user, then = []) =>
   Campground.aggregate([
-    { $match: match },
+    { $match: { $and: [visibleTo(user), match] } },
     { $lookup: { from: 'reviews', localField: 'reviews', foreignField: '_id', as: 'found' } },
+    // Other visitors' reviews don't count, see utils/visitors.js
+    {
+      $addFields: {
+        found: {
+          $filter: {
+            input: '$found',
+            as: 'review',
+            cond: { $in: [{ $ifNull: ['$$review.onlyFor', null] }, [null, user?._id ?? null]] },
+          },
+        },
+      },
+    },
     {
       $project: {
         title: 1,
@@ -99,6 +112,7 @@ const withRatings = (match, then = []) =>
         image: { $arrayElemAt: ['$images.url', 0] },
         ratingAvg: { $avg: '$found.rating' },
         ratingCount: { $size: '$found' },
+        onlyFor: 1,
         sortName: { $toLower: '$title' },
         hasPrice: { $gte: ['$price', 0] },
       },
@@ -106,12 +120,12 @@ const withRatings = (match, then = []) =>
     ...then,
   ]);
 
-const find = async ({ q, price, rating, fac, sort, region }) => {
+const find = async ({ q, price, rating, fac, sort, region }, user) => {
   const match = {};
   if (q) Object.assign(match, textMatch(q));
   if (price) match.price = { $lte: price };
   if (fac.length) match.facilities = { $all: fac };
-  const camps = await withRatings(match, [
+  const camps = await withRatings(match, user, [
     ...(rating ? [{ $match: { ratingAvg: { $gte: rating } } }] : []),
     { $sort: SORTS[sort] },
   ]);
@@ -119,15 +133,15 @@ const find = async ({ q, price, rating, fac, sort, region }) => {
 };
 
 // In the order of the list, leaving out campgrounds deleted in the meantime
-const byIds = async (ids) => {
+const byIds = async (ids, user) => {
   if (!ids.length) return [];
-  const camps = await withRatings({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) } });
+  const camps = await withRatings({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) } }, user);
   return ids.map((id) => camps.find((c) => String(c._id) === id)).filter(Boolean);
 };
 
 const NEARBY_KM = 500;
-const nearby = async ({ _id, geometry }, limit = 3) => {
-  const camps = await withRatings({ _id: { $ne: _id } });
+const nearby = async ({ _id, geometry }, user, limit = 3) => {
+  const camps = await withRatings({ _id: { $ne: _id } }, user);
   return camps
     .filter((c) => c.coordinates?.length === 2)
     .map((c) => ({ ...c, km: distanceKm(geometry.coordinates, c.coordinates) }))
@@ -160,8 +174,8 @@ const toFeatures = (camps) =>
       },
     }));
 
-const highestPrice = async () => {
-  const [top] = await Campground.find({ price: { $gte: 0 } }).sort({ price: -1 }).limit(1).select('price');
+const highestPrice = async (user) => {
+  const [top] = await Campground.find({ ...visibleTo(user), price: { $gte: 0 } }).sort({ price: -1 }).limit(1).select('price');
   return Math.max(10, Math.ceil((top?.price ?? 0) / 5) * 5);
 };
 

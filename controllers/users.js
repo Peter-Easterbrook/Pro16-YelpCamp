@@ -1,6 +1,7 @@
 const User = require('../models/user');
 const Campground = require('../models/campground');
 const Review = require('../models/review');
+const visitors = require('../utils/visitors');
 const search = require('../utils/campgroundSearch');
 
 const MIN_PASSWORD = 8; // for new passwords; older, shorter ones keep working
@@ -17,7 +18,7 @@ module.exports.register = async (req, res, next) => {
       req.flash('error', req.t('error.newPassword', { n: MIN_PASSWORD }));
       return res.redirect('/register');
     }
-    const user = new User({ email, username });
+    const user = new User({ email, username, visitor: true });
     const registeredUser = await User.register(user, password);
     req.login(registeredUser, (err) => {
       if (err) return next(err);
@@ -34,6 +35,31 @@ module.exports.register = async (req, res, next) => {
     req.flash('error', req.t(key));
     res.redirect('/register');
   }
+};
+
+// "Try the demo": a private account for a day, without any form
+module.exports.startDemo = async (req, res, next) => {
+  if (req.user) return res.redirect('/account');
+  const guest = await visitors.createGuest(req.t);
+  req.login(guest, (err) => {
+    if (err) return next(err);
+    req.flash('success', req.t('flash.demoStarted'));
+    res.redirect(res.locals.returnTo || '/account');
+  });
+};
+
+module.exports.logout = async (req, res, next) => {
+  const { user } = req;
+  req.logout(async (err) => {
+    if (err) return next(err);
+    try {
+      if (user?.expiresAt) await visitors.removeGuest(user);
+    } catch (e) {
+      return next(e);
+    }
+    req.flash('success', req.t(user?.expiresAt ? 'flash.demoEnded' : 'flash.goodbye'));
+    res.redirect('/campgrounds');
+  });
 };
 
 module.exports.renderLogin = (req, res) => {
@@ -54,7 +80,7 @@ module.exports.account = async (req, res) => {
   // A review doesn't know its campground, only the other way round
   const reviewed = await Campground.find({ reviews: { $in: reviews.map((r) => r._id) } }, 'title reviews');
   res.render('users/account', {
-    camps: await search.byIds(own.map((c) => String(c._id))),
+    camps: await search.byIds(own.map((c) => String(c._id)), req.user),
     written: reviews
       .map((review) => ({ review, camp: reviewed.find((c) => c.reviews.some((id) => id.equals(review._id))) }))
       .filter((r) => r.camp),

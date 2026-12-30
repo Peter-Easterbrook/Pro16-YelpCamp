@@ -10,7 +10,7 @@
       <a href="/login" <%- here('/login') %>><%= t('nav.login') %></a>
       <% } else { %>
       <a href="/account" <%- here('/account') %>><%= t('nav.account') %></a>
-      <a class="cp-in-menu" href="/logout"><%= t('nav.logout') %></a>
+      <a class="cp-in-menu" href="/logout"><%= t(currentUser.expiresAt ? 'demo.end' : 'nav.logout') %></a>
       <% } %>
       <a class="cp-in-menu" href="/campgrounds/new" <%- here('/campgrounds/new') %>><%= t('nav.add') %></a>
     </nav>

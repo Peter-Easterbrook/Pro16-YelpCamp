@@ -1,0 +1,4 @@
+<%# Starts a private demo account, see utils/visitors.js. With one already: to the account. %>
+<% if (currentUser) { %><a class="cp-btn" href="/account"><%= t('nav.account') %></a><% } else { %>
+<form action="/demo" method="POST"><button class="cp-btn"><%= t('demo.try') %></button></form>
+<% } %>
