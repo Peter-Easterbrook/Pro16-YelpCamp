@@ -205,16 +205,15 @@ a:hover { color: var(--cp-ink); }
 .cp-studio:hover img { transform: scale(1.06); transition: transform 0.2s ease-out; }
 
 /* Messages */
-.cp-flash { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 1rem; margin-block: 1.25rem; padding: 0.625rem 0.625rem 0.625rem 1.25rem; border-radius: 1rem; background: var(--cp-ink); color: var(--cp-ivory); }
+.cp-flash { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 1rem; margin-block: 1.25rem; padding: 0.625rem 0.625rem 0.625rem 1.25rem; border-radius: 1rem; background: var(--cp-sky); }
 /* Floats over the page, so nothing moves when it comes or goes */
 .cp-js .cp-flash { position: fixed; z-index: 15; top: 5.5rem; left: 50%; max-width: calc(100% - 2rem); width: max-content; margin: 0; translate: -50% 0; box-shadow: 0 0.75rem 2rem rgb(31 36 45 / 0.22); animation: cp-arrive 0.35s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 0.25s ease-in, translate 0.25s ease-in; }
 .cp-js .cp-flash.is-leaving { opacity: 0; translate: -50% -0.75rem; }
 @keyframes cp-arrive { from { opacity: 0; translate: -50% -1rem; } }
 .cp-close { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 0.625rem; background: none; transition: background-color 0.2s ease-out; }
-.cp-close:hover { background: rgb(255 255 240 / 0.16); }
+.cp-close:hover { background: rgb(255 255 255 / 0.45); }
 .cp-close svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.cp-flash :focus-visible { outline-color: var(--cp-sky); }
-.cp-flash--error { background: var(--cp-error); color: #fff; }
+.cp-flash--error { background: #fbdcd7; color: #7d1712; }
 
 /* Forms */
 .cp-field { display: grid; gap: 0.375rem; align-content: start; }
