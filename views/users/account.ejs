@@ -42,7 +42,7 @@
       <input type="text" name="username" value="<%= currentUser.username %>" autocomplete="username" hidden />
       <%- include('_field', { name: 'password', type: 'password', autocomplete: 'current-password', label: t('user.currentPassword') }) %>
       <%- include('_newPassword', { name: 'newPassword' }) %>
-      <div><button class="cp-btn"><%= t('account.password') %></button></div>
+      <div class="cp-actions"><button class="cp-btn"><%= t('account.password') %></button></div>
     </form>
   </section>
 </div>
