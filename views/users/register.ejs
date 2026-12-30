@@ -1,7 +1,7 @@
 <% layout('layouts/boilerplate') %>
 <% locals.pageTitle = t('nav.register'); %>
 <div class="cp-wrap cp-page">
-  <form action="/register" method="POST" class="cp-panel cp-form--narrow cp-stack mx-auto" data-check>
+  <form action="/register" method="POST" class="cp-panel cp-form--narrow cp-stack cp-centred" data-check>
     <h1><%= t('nav.register') %></h1>
     <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>
     <%- include('_field', { name: 'email', type: 'email', autocomplete: 'email' }) %>

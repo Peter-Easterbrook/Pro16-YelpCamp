@@ -27,8 +27,8 @@
     <% for (const { review, camp } of written) { %>
     <article class="cp-review">
       <div class="cp-line cp-between">
-        <h3 class="fs-6"><a href="/campgrounds/<%= camp._id %>#reviews"><%= camp.title %></a></h3>
-        <span class="cp-rating"><%- include('../partials/star') %><span class="visually-hidden"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
+        <h3 class="cp-name"><a href="/campgrounds/<%= camp._id %>#reviews"><%= camp.title %></a></h3>
+        <span class="cp-rating"><%- include('../partials/star') %><span class="cp-sr"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
           <small><%= monthYear(review._id.getTimestamp()) %></small></span>
       </div>
       <p class="cp-prose"><%= review.body %></p>
@@ -40,11 +40,7 @@
     <h2><%= t('account.password') %></h2>
     <form action="/account/password" method="POST" class="cp-panel cp-form--narrow cp-stack" data-check>
       <input type="text" name="username" value="<%= currentUser.username %>" autocomplete="username" hidden />
-      <div class="cp-field">
-        <label for="password"><%= t('user.currentPassword') %></label>
-        <input class="cp-input" type="password" id="password" name="password" autocomplete="current-password" required aria-describedby="password-error" />
-        <p class="cp-error" id="password-error" hidden><%= t('error.password') %></p>
-      </div>
+      <%- include('_field', { name: 'password', type: 'password', autocomplete: 'current-password', label: t('user.currentPassword') }) %>
       <%- include('_newPassword', { name: 'newPassword' }) %>
       <div><button class="cp-btn"><%= t('account.password') %></button></div>
     </form>

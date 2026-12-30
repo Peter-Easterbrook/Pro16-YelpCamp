@@ -1,0 +1,2 @@
+<%# expects: keys, prefix (fac or pitch) %>
+<% if (keys?.length) { %><span class="cp-tags"><% for (const k of keys) { %><span class="cp-tag"><%- include('icon', { name: k }) %><%= t(`${prefix}.${k}`) %></span><% } %></span><% } else { %><%= t('camp.notStated') %><% } %>

@@ -3,8 +3,9 @@
 <div class="cp-wrap cp-page cp-stack" style="justify-items: start">
   <h1><%= locals.pageTitle %></h1>
   <p class="cp-lead"><%= t(missing ? 'error.notFoundText' : 'error.generalText') %></p>
+  <% if (missing) { %><img class="cp-lost" src="<%= images.PLACEHOLDER %>" alt="" width="600" height="450" /><% } %>
   <a class="cp-btn" href="/campgrounds"><%= t('home.all') %></a>
   <% if (process.env.NODE_ENV !== 'production' && !(err.statusCode < 500)) { %>
-  <pre class="cp-small w-100"><%= err.stack %></pre>
+  <pre class="cp-small"><%= err.stack %></pre>
   <% } %>
 </div>

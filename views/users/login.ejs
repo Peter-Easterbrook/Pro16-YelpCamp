@@ -1,7 +1,7 @@
 <% layout('layouts/boilerplate') %>
 <% locals.pageTitle = t('nav.login'); %>
 <div class="cp-wrap cp-page">
-  <form action="/login" method="POST" class="cp-panel cp-form--narrow cp-stack mx-auto" data-check>
+  <form action="/login" method="POST" class="cp-panel cp-form--narrow cp-stack cp-centred" data-check>
     <h1><%= t('nav.login') %></h1>
     <%- include('_field', { name: 'username', type: 'text', autocomplete: 'username' }) %>
     <%- include('_field', { name: 'password', type: 'password', autocomplete: 'current-password' }) %>

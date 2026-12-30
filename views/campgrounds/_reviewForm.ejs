@@ -4,7 +4,7 @@
     <legend class="cp-legend"><%= t('review.stars') %></legend>
     <div class="cp-stars">
       <% for (let n = 1; n <= 5; n++) { %>
-      <label><input class="visually-hidden" type="radio" name="review[rating]" value="<%= n %>" <%= review?.rating === n ? 'checked' : '' %> required aria-describedby="rating-error" /><%- include('../partials/star') %><span class="visually-hidden"><%= n === 1 ? t('review.star1') : t('review.starN', { n }) %></span></label>
+      <label><input class="cp-sr" type="radio" name="review[rating]" value="<%= n %>" <%= review?.rating === n ? 'checked' : '' %> required aria-describedby="rating-error" /><%- include('../partials/star') %><span class="cp-sr"><%= n === 1 ? t('review.star1') : t('review.starN', { n }) %></span></label>
       <% } %>
     </div>
     <p class="cp-error" id="rating-error" hidden><%= t('error.stars') %></p>

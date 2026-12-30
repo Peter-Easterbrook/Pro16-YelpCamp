@@ -11,7 +11,7 @@
     </div>
     <% if (camp.facilities?.length) { %>
     <div class="cp-line" style="gap: 0.375rem">
-      <% for (const f of camp.facilities) { %><span class="cp-tag"><%= t(`fac.${f}`) %></span><% } %>
+      <% for (const f of camp.facilities) { %><span class="cp-tag"><%- include('icon', { name: f }) %><%= t(`fac.${f}`) %></span><% } %>
     </div>
     <% } %>
     <% if (camp.km) { %><p class="cp-muted cp-small"><%= t('camp.km', { n: Math.round(camp.km) }) %></p><% } %>

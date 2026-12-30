@@ -61,9 +61,9 @@
       </div>
       <div class="cp-filters__more">
         <fieldset class="cp-chips">
-          <legend class="visually-hidden"><%= t('camp.facilities') %></legend>
+          <legend class="cp-sr"><%= t('camp.facilities') %></legend>
           <% for (const f of FACILITIES) { %>
-          <label class="cp-chip"><input type="checkbox" name="fac" value="<%= f %>" <%= query.fac.includes(f) ? 'checked' : '' %> /><span><%= t(`fac.${f}`) %></span></label>
+          <label class="cp-chip"><input type="checkbox" name="fac" value="<%= f %>" <%= query.fac.includes(f) ? 'checked' : '' %> /><span><%- include('../partials/icon', { name: f }) %><%= t(`fac.${f}`) %></span></label>
           <% } %>
           <button class="cp-btn cp-btn--sm cp-no-js"><%= t('list.apply') %></button>
         </fieldset>
@@ -101,7 +101,7 @@
     </div>
     <div class="cp-split__globe cp-stack cp-stack--sm">
       <%- include('../partials/globe', { home: false }) %>
-      <p class="cp-small text-center"><%= t('map.hint') %></p>
+      <p class="cp-small cp-text-centre"><%= t('map.hint') %></p>
     </div>
   </div>
 </div>

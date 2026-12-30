@@ -90,14 +90,6 @@
     }
   });
 
-  // On the campground page: mark the small picture of the photo being shown
-  document.getElementById('photos')?.addEventListener('slide.bs.carousel', ({ to }) => {
-    [...document.getElementById('photo-list').children].forEach((button, i) => {
-      if (i === to) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-    });
-  });
-
   window.campShortlist = { sync };
   sync();
   // Also after going back, when the browser shows a page as it was left
