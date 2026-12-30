@@ -41,4 +41,6 @@ router.get(
   catchAsync(campgrounds.renderEditForm)
 );
 
+router.post('/:id/enquiry', catchAsync(campgrounds.enquire));
+
 module.exports = router;

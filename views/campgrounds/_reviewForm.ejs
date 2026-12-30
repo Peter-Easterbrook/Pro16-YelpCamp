@@ -1,0 +1,18 @@
+<%# expects: review (null for a new one), action, submit %>
+<form action="<%= action %>" method="POST" class="cp-stack" data-check>
+  <fieldset class="cp-fieldset">
+    <legend class="cp-legend"><%= t('review.stars') %></legend>
+    <div class="cp-stars">
+      <% for (let n = 1; n <= 5; n++) { %>
+      <label><input class="visually-hidden" type="radio" name="review[rating]" value="<%= n %>" <%= review?.rating === n ? 'checked' : '' %> required aria-describedby="rating-error" /><%- include('../partials/star') %><span class="visually-hidden"><%= n === 1 ? t('review.star1') : t('review.starN', { n }) %></span></label>
+      <% } %>
+    </div>
+    <p class="cp-error" id="rating-error" hidden><%= t('error.stars') %></p>
+  </fieldset>
+  <div class="cp-field">
+    <label for="body"><%= t('review.text') %></label>
+    <textarea class="cp-input" name="review[body]" id="body" rows="4" required aria-describedby="body-error" data-tags="<%= t('error.tags') %>"><%= review?.body %></textarea>
+    <p class="cp-error" id="body-error" hidden><%= t('error.reviewBody') %></p>
+  </div>
+  <div><button class="cp-btn"><%= submit %></button></div>
+</form>

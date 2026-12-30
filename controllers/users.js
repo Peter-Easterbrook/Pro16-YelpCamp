@@ -1,12 +1,22 @@
 const User = require('../models/user');
+const Campground = require('../models/campground');
+const Review = require('../models/review');
+const search = require('../utils/campgroundSearch');
+
+const MIN_PASSWORD = 8; // for new passwords; older, shorter ones keep working
+const longEnough = (password) => typeof password === 'string' && password.length >= MIN_PASSWORD;
 
 module.exports.renderRegister = (req, res) => {
-  res.render('users/register');
+  res.render('users/register', { minPassword: MIN_PASSWORD });
 };
 
 module.exports.register = async (req, res, next) => {
   try {
     const { email, username, password } = req.body;
+    if (!longEnough(password)) {
+      req.flash('error', req.t('error.newPassword', { n: MIN_PASSWORD }));
+      return res.redirect('/register');
+    }
     const user = new User({ email, username });
     const registeredUser = await User.register(user, password);
     req.login(registeredUser, (err) => {
@@ -34,4 +44,36 @@ module.exports.login = (req, res) => {
   req.flash('success', req.t('flash.welcomeBack'));
   const redirectUrl = res.locals.returnTo || '/campgrounds';
   res.redirect(redirectUrl);
+};
+
+module.exports.account = async (req, res) => {
+  const [own, reviews] = await Promise.all([
+    Campground.find({ author: req.user._id }, '_id').sort({ _id: -1 }),
+    Review.find({ author: req.user._id }).sort({ _id: -1 }),
+  ]);
+  // A review doesn't know its campground, only the other way round
+  const reviewed = await Campground.find({ reviews: { $in: reviews.map((r) => r._id) } }, 'title reviews');
+  res.render('users/account', {
+    camps: await search.byIds(own.map((c) => String(c._id))),
+    written: reviews
+      .map((review) => ({ review, camp: reviewed.find((c) => c.reviews.some((id) => id.equals(review._id))) }))
+      .filter((r) => r.camp),
+    minPassword: MIN_PASSWORD,
+  });
+};
+
+module.exports.changePassword = async (req, res) => {
+  const { password, newPassword } = req.body ?? {};
+  if (!longEnough(newPassword)) {
+    req.flash('error', req.t('error.newPassword', { n: MIN_PASSWORD }));
+    return res.redirect('/account');
+  }
+  try {
+    await req.user.changePassword(password, newPassword);
+    req.flash('success', req.t('flash.passwordChanged'));
+  } catch (e) {
+    if (e.name !== 'IncorrectPasswordError' && e.name !== 'MissingPasswordError') throw e;
+    req.flash('error', req.t('flash.passwordWrong'));
+  }
+  res.redirect('/account');
 };

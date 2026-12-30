@@ -56,9 +56,19 @@
     });
   }
 
+  const dialog = document.getElementById('confirm');
   for (const form of document.querySelectorAll('form[data-confirm]')) {
     form.addEventListener('submit', (event) => {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+      event.preventDefault();
+      dialog.querySelector('p').textContent = form.dataset.confirm;
+      dialog.returnValue = '';
+      dialog.addEventListener(
+        'close',
+        // submit() skips this listener, so the question comes only once
+        () => dialog.returnValue === 'yes' && form.submit(),
+        { once: true }
+      );
+      dialog.showModal();
     });
   }
 })();

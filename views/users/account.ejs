@@ -1,0 +1,52 @@
+<% layout('layouts/boilerplate') %>
+<% locals.pageTitle = t('nav.account'); %>
+<div class="cp-wrap cp-page cp-stack cp-stack--lg">
+  <div class="cp-line cp-between">
+    <div class="cp-stack cp-stack--sm">
+      <h1><%= t('nav.account') %></h1>
+      <p class="cp-muted"><%= t('account.hello', { name: currentUser.username }) %></p>
+    </div>
+    <a class="cp-btn cp-btn--line" href="/logout"><%= t('nav.logout') %></a>
+  </div>
+
+  <section class="cp-stack">
+    <div class="cp-line cp-between">
+      <h2><%= t('account.camps') %></h2>
+      <a class="cp-btn" href="/campgrounds/new"><%= t('nav.add') %></a>
+    </div>
+    <% if (camps.length) { %>
+    <div class="cp-grid-3">
+      <% for (const camp of camps) { %><%- include('../partials/card', { camp, level: 3 }) %><% } %>
+    </div>
+    <% } else { %><p><%= t('account.noCamps') %></p><% } %>
+  </section>
+
+  <section class="cp-stack">
+    <h2><%= t('account.reviews') %></h2>
+    <% if (!written.length) { %><p><%= t('account.noReviews') %></p><% } %>
+    <% for (const { review, camp } of written) { %>
+    <article class="cp-review">
+      <div class="cp-line cp-between">
+        <h3 class="fs-6"><a href="/campgrounds/<%= camp._id %>#reviews"><%= camp.title %></a></h3>
+        <span class="cp-rating"><%- include('../partials/star') %><span class="visually-hidden"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
+          <small><%= monthYear(review._id.getTimestamp()) %></small></span>
+      </div>
+      <p class="cp-prose"><%= review.body %></p>
+    </article>
+    <% } %>
+  </section>
+
+  <section class="cp-stack">
+    <h2><%= t('account.password') %></h2>
+    <form action="/account/password" method="POST" class="cp-panel cp-form--narrow cp-stack" data-check>
+      <input type="text" name="username" value="<%= currentUser.username %>" autocomplete="username" hidden />
+      <div class="cp-field">
+        <label for="password"><%= t('user.currentPassword') %></label>
+        <input class="cp-input" type="password" id="password" name="password" autocomplete="current-password" required aria-describedby="password-error" />
+        <p class="cp-error" id="password-error" hidden><%= t('error.password') %></p>
+      </div>
+      <%- include('_newPassword', { name: 'newPassword' }) %>
+      <div><button class="cp-btn"><%= t('account.password') %></button></div>
+    </form>
+  </section>
+</div>

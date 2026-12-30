@@ -25,6 +25,8 @@ const i18n = require('./utils/i18n');
 const catchAsync = require('./utils/catchAsync');
 const campgrounds = require('./controllers/campgrounds');
 const { FACILITIES, PITCHES } = require('./utils/campOptions');
+const { REGIONS } = require('./utils/geo');
+const shortlist = require('./utils/shortlist');
 
 const dbUrl = process.env.MONGODB_URL || 'mongodb://localhost:27017/yelp-camp';
 
@@ -51,6 +53,8 @@ app.use((req, res, next) => {
 
 app.locals.FACILITIES = FACILITIES;
 app.locals.PITCHES = PITCHES;
+app.locals.REGIONS = REGIONS;
+app.locals.images = require('./utils/images');
 
 // Styles and scripts get the release in their address, so browsers can keep
 // them without asking again on every page and still fetch each new release.
@@ -67,6 +71,10 @@ app.use(
   }),
 );
 app.use(i18n);
+app.use((req, res, next) => {
+  res.locals.favourites = shortlist.cookieFavourites(req);
+  next();
+});
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));
 
@@ -197,6 +205,8 @@ app.use('/campgrounds', campgroundRoutes);
 app.use('/campgrounds/:id/reviews', reviewRoutes);
 
 app.get('/', catchAsync(campgrounds.home));
+app.get('/favourites', catchAsync(campgrounds.favourites));
+app.get('/compare', catchAsync(campgrounds.compare));
 app.get('/about', (req, res) => {
   res.render('about');
 });

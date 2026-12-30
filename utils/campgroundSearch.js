@@ -1,7 +1,9 @@
 // Everything behind the campground list: reads the query string, finds the
 // matching campgrounds and adds each one's average rating.
 const Campground = require('../models/campground');
+const { Types } = require('mongoose');
 const { FACILITIES } = require('./campOptions');
+const { REGIONS, regionOf, distanceKm } = require('./geo');
 
 const PAGE_SIZE = 24;
 const RATINGS = [4, 4.5];
@@ -71,6 +73,7 @@ const readQuery = (query) => {
     q: text(query.q).slice(0, 100),
     price: price > 0 && Number.isFinite(price) ? price : null,
     rating: RATINGS.includes(rating) ? rating : null,
+    region: REGIONS.includes(query.region) ? query.region : null,
     fac: FACILITIES.filter((f) => [query.fac].flat().includes(f)),
     sort: Object.hasOwn(SORTS, text(query.sort)) ? query.sort : 'rating',
     page: page > 0 ? page : 1,
@@ -79,12 +82,8 @@ const readQuery = (query) => {
 
 // The pipeline runs as one query, so ratings are always current and older
 // campgrounds need no migration
-const find = ({ q, price, rating, fac, sort }) => {
-  const match = {};
-  if (q) Object.assign(match, textMatch(q));
-  if (price) match.price = { $lte: price };
-  if (fac.length) match.facilities = { $all: fac };
-  return Campground.aggregate([
+const withRatings = (match, then = []) =>
+  Campground.aggregate([
     { $match: match },
     { $lookup: { from: 'reviews', localField: 'reviews', foreignField: '_id', as: 'found' } },
     {
@@ -93,6 +92,9 @@ const find = ({ q, price, rating, fac, sort }) => {
         location: 1,
         price: 1,
         facilities: 1,
+        pitches: 1,
+        seasonFrom: 1,
+        seasonTo: 1,
         coordinates: '$geometry.coordinates',
         image: { $arrayElemAt: ['$images.url', 0] },
         ratingAvg: { $avg: '$found.rating' },
@@ -101,9 +103,45 @@ const find = ({ q, price, rating, fac, sort }) => {
         hasPrice: { $gte: ['$price', 0] },
       },
     },
+    ...then,
+  ]);
+
+const find = async ({ q, price, rating, fac, sort, region }) => {
+  const match = {};
+  if (q) Object.assign(match, textMatch(q));
+  if (price) match.price = { $lte: price };
+  if (fac.length) match.facilities = { $all: fac };
+  const camps = await withRatings(match, [
     ...(rating ? [{ $match: { ratingAvg: { $gte: rating } } }] : []),
     { $sort: SORTS[sort] },
   ]);
+  return region ? camps.filter((c) => c.coordinates && regionOf(c.coordinates) === region) : camps;
+};
+
+// In the order of the list, leaving out campgrounds deleted in the meantime
+const byIds = async (ids) => {
+  if (!ids.length) return [];
+  const camps = await withRatings({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) } });
+  return ids.map((id) => camps.find((c) => String(c._id) === id)).filter(Boolean);
+};
+
+const NEARBY_KM = 500;
+const nearby = async ({ _id, geometry }, limit = 3) => {
+  const camps = await withRatings({ _id: { $ne: _id } });
+  return camps
+    .filter((c) => c.coordinates?.length === 2)
+    .map((c) => ({ ...c, km: distanceKm(geometry.coordinates, c.coordinates) }))
+    .filter((c) => c.km <= NEARBY_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
+};
+
+// How many campgrounds each part of the world has, for the start page
+const countRegions = (camps) => {
+  const found = camps.filter((c) => c.coordinates?.length === 2).map((c) => regionOf(c.coordinates));
+  return REGIONS.map((name) => ({ name, count: found.filter((r) => r === name).length }))
+    .filter((r) => r.count)
+    .sort((a, b) => b.count - a.count);
 };
 
 // Only what the globe shows: this ends up in the page source
@@ -127,4 +165,4 @@ const highestPrice = async () => {
   return Math.max(10, Math.ceil((top?.price ?? 0) / 5) * 5);
 };
 
-module.exports = { PAGE_SIZE, RATINGS, SORTS: Object.keys(SORTS), readQuery, find, toFeatures, highestPrice };
+module.exports = { PAGE_SIZE, RATINGS, SORTS: Object.keys(SORTS), readQuery, find, byIds, nearby, countRegions, toFeatures, highestPrice };

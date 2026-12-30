@@ -1,0 +1,30 @@
+<% layout('layouts/boilerplate') %>
+<%
+  locals.pageTitle = t('cmp.title');
+  const words = (keys, prefix) => (keys?.length ? keys.map((k) => t(`${prefix}.${k}`)).join(', ') : t('camp.notStated'));
+%>
+<div class="cp-wrap cp-page cp-stack cp-stack--lg">
+  <h1><%= t('cmp.title') %></h1>
+  <% if (camps.length < 2) { %>
+  <p class="cp-lead"><%= t(camps.length ? 'cmp.one' : 'cmp.empty') %></p>
+  <% } %>
+  <% if (camps.length) { %>
+  <div class="cp-comparison">
+    <% for (const camp of camps) { %>
+    <article>
+      <img class="cp-card__img" src="<%= camp.image ? images.card(camp.image) : images.PLACEHOLDER %>" alt="" width="600" height="450" />
+      <h2><a href="/campgrounds/<%= camp._id %>"><%= camp.title %></a></h2>
+      <p class="cp-muted"><%= camp.location %></p>
+      <dl>
+        <div><dt><%= t('cmp.price') %></dt><dd><%= typeof camp.price === 'number' ? money(camp.price) : t('common.noPrice') %></dd></div>
+        <div><dt><%= t('list.rating') %></dt><dd><%- include('../partials/rating', { avg: camp.ratingAvg, count: camp.ratingCount }) %></dd></div>
+        <div><dt><%= t('camp.season') %></dt><dd><%= season(camp) ?? t('camp.notStated') %></dd></div>
+        <div><dt><%= t('camp.facilities') %></dt><dd><%= words(camp.facilities, 'fac') %></dd></div>
+        <div><dt><%= t('camp.pitches') %></dt><dd><%= words(camp.pitches, 'pitch') %></dd></div>
+      </dl>
+    </article>
+    <% } %>
+  </div>
+  <% } %>
+  <div><a class="cp-btn cp-btn--line" href="/campgrounds"><%= t('home.all') %></a></div>
+</div>

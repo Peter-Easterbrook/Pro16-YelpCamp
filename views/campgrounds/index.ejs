@@ -8,13 +8,14 @@
     const params = new URLSearchParams();
     if (query.q) params.set('q', query.q);
     if (query.price) params.set('price', query.price);
+    if (query.region) params.set('region', query.region);
     if (query.rating) params.set('rating', query.rating);
     for (const f of query.fac) params.append('fac', f);
     if (query.sort !== 'rating') params.set('sort', query.sort);
     if (n > 1) params.set('page', n);
     return `/campgrounds${params.size ? `?${params}` : ''}`;
   };
-  const active = query.fac.length + (query.price ? 1 : 0) + (query.rating ? 1 : 0);
+  const active = query.fac.length + (query.price ? 1 : 0) + (query.region ? 1 : 0) + (query.rating ? 1 : 0);
 %>
 <section class="cp-contours">
   <div class="cp-wrap cp-wrap--wide cp-stack" style="padding-block: 2rem 1.5rem">
@@ -32,6 +33,13 @@
           <%= t('list.filters') %> <span id="filter-count"><%= active ? `(${active})` : '' %></span>
         </button>
         <div class="cp-filters__more">
+          <div class="cp-field">
+            <label for="region"><%= t('region.label') %></label>
+            <select class="cp-input" id="region" name="region">
+              <option value=""><%= t('region.any') %></option>
+              <% for (const r of REGIONS) { %><option value="<%= r %>" <%= query.region === r ? 'selected' : '' %>><%= t(`region.${r}`) %></option><% } %>
+            </select>
+          </div>
           <div class="cp-field">
             <label for="price"><%= t('list.priceMax') %>: <output id="price-text" for="price"><%= query.price ? t('list.priceUpTo', { p: money(query.price) }) : t('list.priceAny') %></output></label>
             <input class="cp-range" id="price" name="price" type="range" min="5" max="<%= highestPrice %>" step="1" value="<%= query.price ?? highestPrice %>" />
