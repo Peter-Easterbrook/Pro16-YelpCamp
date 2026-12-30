@@ -2,7 +2,7 @@
 <header class="cp-header">
   <div class="cp-wrap cp-wrap--wide cp-header__bar">
     <a class="cp-logo" href="/"><img src="<%= asset('/images/logo-on-blue.svg') %>" alt="Campingplatz-portal" width="320" height="46" /></a>
-    <nav class="cp-nav collapse" id="main-nav" aria-label="<%= t('nav.main') %>">
+    <nav class="cp-nav" id="main-nav" aria-label="<%= t('nav.main') %>">
       <a href="/campgrounds" <%- here('/campgrounds') %>><%= t('nav.camps') %></a>
       <a href="/favourites" class="cp-nav__favs" <%- here('/favourites') %>><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3Z" /></svg><span class="cp-nav__label"><%= t('nav.favourites') %></span> <span data-fav-count><%= favourites.length ? `(${favourites.length})` : '' %></span></a>
       <a href="/about" <%- here('/about') %>><%= t('nav.about') %></a>
@@ -15,12 +15,12 @@
       <a class="cp-in-menu" href="/campgrounds/new" <%- here('/campgrounds/new') %>><%= t('nav.add') %></a>
     </nav>
     <div class="cp-switch" role="group" aria-label="Sprache / Language">
-      <a href="<%= langUrl('de') %>" lang="de" rel="nofollow" aria-label="Deutsch" <%- lang === 'de' ? 'aria-current="true"' : '' %>>DE</a>
-      <a href="<%= langUrl('en') %>" lang="en" rel="nofollow" aria-label="English" <%- lang === 'en' ? 'aria-current="true"' : '' %>>EN</a>
+      <a href="<%= langUrl('de') %>" lang="de" rel="nofollow" aria-label="DE, Deutsch" <%- lang === 'de' ? 'aria-current="true"' : '' %>>DE</a>
+      <a href="<%= langUrl('en') %>" lang="en" rel="nofollow" aria-label="EN, English" <%- lang === 'en' ? 'aria-current="true"' : '' %>>EN</a>
     </div>
     <a class="cp-btn cp-in-bar" href="/campgrounds/new"><%= t('nav.add') %></a>
-    <button class="cp-burger" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="#1f242d" stroke-width="2.4" stroke-linecap="round" /></svg>
+    <button class="cp-burger cp-needs-js" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="<%= t('nav.menu') %>">
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18" /><path d="M3 12h18" /><path d="M3 18h18" /></g></svg>
     </button>
   </div>
 </header>

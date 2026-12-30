@@ -140,20 +140,17 @@ app.use(flash());
 const scriptSrcUrls = [
   'https://api.tiles.mapbox.com/',
   'https://api.mapbox.com/',
-  'https://cdn.jsdelivr.net',
   'https://res.cloudinary.com/onestep-webdev/',
 ];
 const styleSrcUrls = [
   'https://api.mapbox.com/',
   'https://api.tiles.mapbox.com/',
-  'https://cdn.jsdelivr.net',
 ];
 const connectSrcUrls = [
   'https://api.mapbox.com/',
   'https://*.tiles.mapbox.com',
   'https://events.mapbox.com/',
   'https://res.cloudinary.com/onestep-webdev/',
-  'https://cdn.jsdelivr.net/',
 ];
 const fontSrcUrls = ['https://res.cloudinary.com/onestep-webdev/'];
 

@@ -239,5 +239,10 @@
   "error.newPassword": "Das neue Passwort braucht mindestens {n} Zeichen.",
   "flash.passwordChanged": "Dein Passwort wurde geändert.",
   "flash.passwordWrong": "Das aktuelle Passwort stimmt nicht.",
-  "common.cancel": "Abbrechen"
+  "common.cancel": "Abbrechen",
+  "camp.photos": "Fotos",
+  "form.drop": "Fotos hierher ziehen oder auswählen",
+  "form.chosen": "{n} ausgewählt",
+  "form.removePhoto": "{name} entfernen",
+  "user.showPassword": "Passwort anzeigen"
 }

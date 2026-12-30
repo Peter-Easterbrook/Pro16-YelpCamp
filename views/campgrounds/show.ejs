@@ -5,11 +5,10 @@
   locals.pageDescription = (campground.description || '').slice(0, 155);
   const mine = (doc) => currentUser && doc.author?._id.equals(currentUser._id);
   const nameOf = (user) => user?.username ?? t('camp.formerUser');
-  const list = (keys, prefix) => (keys?.length ? keys.map((k) => t(`${prefix}.${k}`)).join(', ') : t('camp.notStated'));
   const photos = campground.images;
 %>
 <div class="cp-wrap cp-page cp-stack cp-stack--lg">
-  <div class="cp-line cp-between align-items-end">
+  <div class="cp-line cp-between cp-end">
     <div class="cp-stack cp-stack--sm">
       <h1><%= campground.title %></h1>
       <div class="cp-line">
@@ -26,42 +25,35 @@
   <div class="cp-detail">
     <div class="cp-stack cp-stack--lg">
       <% if (photos.length) { %>
-      <div id="photos" class="carousel slide cp-photos">
-        <div class="carousel-inner">
+      <div class="cp-gallery">
+        <div id="photos" class="cp-photos" role="region" aria-label="<%= t('camp.photos') %>" tabindex="0">
           <% photos.forEach((img, i) => { %>
-          <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
-            <img class="cp-photo" src="<%= img.large %>" <%= i ? 'loading=lazy' : '' %> alt="<%= t('camp.photoAlt', { name: campground.title, n: i + 1, of: photos.length }) %>" />
-          </div>
+          <img class="cp-photo" src="<%= img.large %>" width="1200" height="800" <%= i ? 'loading=lazy' : 'fetchpriority=high' %> alt="<%= t('camp.photoAlt', { name: campground.title, n: i + 1, of: photos.length }) %>" />
           <% }) %>
         </div>
-        <% if (photos.length > 1) { %>
-        <button class="carousel-control-prev" type="button" data-bs-target="#photos" data-bs-slide="prev">
-          <span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden"><%= t('camp.prevPhoto') %></span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#photos" data-bs-slide="next">
-          <span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden"><%= t('camp.nextPhoto') %></span>
-        </button>
-        <% } %>
+        <% if (photos.length > 1) { for (const [step, key, path] of [[-1, 'camp.prevPhoto', 'M15 5l-7 7 7 7'], [1, 'camp.nextPhoto', 'M9 5l7 7-7 7']]) { %>
+        <button class="cp-gallery__step cp-needs-js" type="button" data-step="<%= step %>" aria-label="<%= t(key) %>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= path %>" /></svg></button>
+        <% } } %>
       </div>
       <% if (photos.length > 1) { %>
       <div class="cp-thumbs cp-needs-js" id="photo-list">
         <% photos.forEach((img, i) => { %>
-        <button type="button" data-bs-target="#photos" data-bs-slide-to="<%= i %>" aria-label="<%= t('camp.showPhoto', { n: i + 1 }) %>" <%- i ? '' : 'aria-current="true"' %>><img src="<%= img.thumbnail %>" alt="" loading="lazy" /></button>
+        <button type="button" aria-label="<%= t('camp.showPhoto', { n: i + 1 }) %>" <%- i ? '' : 'aria-current="true"' %>><img src="<%= img.thumbnail %>" alt="" loading="lazy" /></button>
         <% }) %>
       </div>
       <% } %>
       <% } else { %>
-      <figure class="m-0">
-        <img class="cp-photo cp-photos" src="<%= placeholder %>" alt="" />
-        <figcaption class="cp-muted cp-small mt-2"><%= t('camp.noPhoto') %></figcaption>
+      <figure class="cp-figure">
+        <img class="cp-photo cp-figure__img" src="<%= placeholder %>" alt="" />
+        <figcaption class="cp-muted cp-small"><%= t('camp.noPhoto') %></figcaption>
       </figure>
       <% } %>
 
       <p class="cp-prose"><%= campground.description %></p>
 
       <dl class="cp-facts">
-        <dt><%= t('camp.facilities') %></dt><dd><%= list(campground.facilities, 'fac') %></dd>
-        <dt><%= t('camp.pitches') %></dt><dd><%= list(campground.pitches, 'pitch') %></dd>
+        <dt><%= t('camp.facilities') %></dt><dd><%- include('../partials/tags', { keys: campground.facilities, prefix: 'fac' }) %></dd>
+        <dt><%= t('camp.pitches') %></dt><dd><%- include('../partials/tags', { keys: campground.pitches, prefix: 'pitch' }) %></dd>
         <dt><%= t('camp.season') %></dt><dd><%= season(campground) ?? t('camp.notStated') %></dd>
       </dl>
       <p class="cp-muted cp-small"><%= t(`camp.by.${campground.addedBy ?? 'unknown'}`, { name: nameOf(campground.author) }) %></p>
@@ -143,8 +135,8 @@
       <% for (const review of campground.reviews) { %>
       <article class="cp-review">
         <div class="cp-line cp-between">
-          <h3 class="fs-6"><%= nameOf(review.author) %></h3>
-          <span class="cp-rating"><%- include('../partials/star') %><span class="visually-hidden"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
+          <h3 class="cp-name"><%= nameOf(review.author) %></h3>
+          <span class="cp-rating"><%- include('../partials/star') %><span class="cp-sr"><%= t('rating.label', { r: review.rating }) %></span><span aria-hidden="true"><%= review.rating %></span>
             <small><%= monthYear(review._id.getTimestamp()) %></small></span>
         </div>
         <p class="cp-prose"><%= review.body %></p>
