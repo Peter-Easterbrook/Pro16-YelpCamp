@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Campingplatz-portal (formerly YelpCamp): a server-rendered Express 5 + MongoDB (Mongoose) campground review portal in German and English, which doubles as a demo site for clients, using EJS views (via `ejs-mate` layouts), Passport local auth, Cloudinary image uploads, and Mapbox geocoding/maps. Plain CommonJS JavaScript with no build step, no test suite and no linter configured.
+Campingplatz-Portal (formerly YelpCamp): a server-rendered Express 5 + MongoDB (Mongoose) campground review portal in German and English, which doubles as a demo site for clients, using EJS views (via `ejs-mate` layouts), Passport local auth, Cloudinary image uploads, and Mapbox geocoding/maps. Plain CommonJS JavaScript with no build step, no test suite and no linter configured.
 
 ## Commands
 
