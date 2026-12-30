@@ -29,8 +29,9 @@
     <input class="cp-input" type="text" id="location" name="campground[location]" value="<%= campground.location %>" required aria-describedby="location-hint location-error" data-tags="<%= t('error.tags') %>" <%- invalid('location') %> />
     <p class="cp-muted cp-small" id="location-hint"><%= t('form.locationHint') %></p>
     <p class="cp-error" id="location-error" <%= errors.location ? '' : 'hidden' %>><%= t(errors.location ?? 'error.location') %></p>
-    <div id="location-preview" aria-live="polite" data-lookup="<%= t('form.lookup') %>" data-pin="<%= t('form.pin') %>" hidden>
-      <div class="cp-preview-map" hidden></div>
+    <div id="location-preview" aria-live="polite" data-lookup="<%= t('form.lookup') %>" data-pin="<%= t('form.pin') %>" <% if (campground.geometry?.coordinates?.length === 2) { %>data-lng="<%= campground.geometry.coordinates[0] %>" data-lat="<%= campground.geometry.coordinates[1] %>"<% } %>>
+      <div class="cp-preview-map cp-needs-js"></div>
+      <p class="cp-muted cp-small cp-needs-js"><%= t('form.dragPin') %></p>
       <div class="cp-line cp-between">
         <span class="cp-small" data-text></span>
         <button type="button" class="cp-btn cp-btn--line cp-btn--sm" hidden><%= t('form.swap') %></button>
@@ -113,5 +114,6 @@
 </form>
 <script>
   const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
+  const mapText = <%- json({ controls: mapControls() }) %>;
 </script>
 <script src="<%= asset('/javascripts/locationPreview.js') %>" defer></script>

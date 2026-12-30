@@ -52,7 +52,12 @@
   };
 
   const intro = container.classList.contains('cp-globe--home');
-  const startView = () => ({ center: [12, 30], zoom: container.offsetWidth < 500 ? 0.6 : 1.5 });
+  // The whole globe, as large as its frame allows. At zoom 0.6 and this
+  // latitude it is 288 pixels wide, and each zoom step doubles that.
+  const startView = () => ({
+    center: [12, 30],
+    zoom: 0.6 + Math.log2((0.96 * Math.min(container.offsetWidth, container.offsetHeight)) / 288),
+  });
 
   // Turns to the campgrounds found. Results from all over the world don't fit
   // on one side of the globe, so those get the usual view.
@@ -186,10 +191,14 @@
     } catch {
       return fail();
     }
+    campMap.prepare(map, container, fail);
     map.addControl(new mapboxgl.NavigationControl());
-    // Pale blue sky around the globe instead of the default dark starfield
+    // No sky, so the page shows through around the globe, and the site's own
+    // blue and a warm grey instead of Mapbox's white and pale grey
     map.on('style.load', () => {
-      map.setFog({ 'space-color': '#dcefff', 'star-intensity': 0 });
+      map.setFog(null);
+      map.setPaintProperty('water', 'fill-color', '#b8d1f8');
+      map.setPaintProperty('land', 'background-color', '#f4f2de');
     });
     map.on('load', () => {
       addCampgrounds();

@@ -244,5 +244,6 @@
   "form.drop": "Drop photos here or choose them",
   "form.chosen": "{n} selected",
   "form.removePhoto": "Remove {name}",
-  "user.showPassword": "Show password"
+  "user.showPassword": "Show password",
+  "form.dragPin": "Drag the pin to the exact spot."
 }

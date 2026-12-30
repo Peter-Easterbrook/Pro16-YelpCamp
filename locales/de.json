@@ -244,5 +244,6 @@
   "form.drop": "Fotos hierher ziehen oder auswählen",
   "form.chosen": "{n} ausgewählt",
   "form.removePhoto": "{name} entfernen",
-  "user.showPassword": "Passwort anzeigen"
+  "user.showPassword": "Passwort anzeigen",
+  "form.dragPin": "Ziehe die Nadel an die genaue Stelle."
 }
