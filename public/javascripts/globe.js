@@ -180,7 +180,6 @@
         projection: 'globe',
         ...startView(),
         ...(intro && { center: [-75, 15] }),
-        language: globeText.lang, // place names on the map
         locale: globeText.controls,
         cooperativeGestures: true, // so the page can still be scrolled past the globe
       });

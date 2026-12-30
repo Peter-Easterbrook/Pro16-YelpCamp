@@ -125,6 +125,6 @@
 </div>
 <script>
   const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
-  const campground = <%- json({ lang, controls: mapControls(), title: campground.title, coordinates: campground.geometry.coordinates, failed: t('map.failedOne') }) %>;
+  const campground = <%- json({ controls: mapControls(), title: campground.title, coordinates: campground.geometry.coordinates, failed: t('map.failedOne') }) %>;
 </script>
 <script src="<%= asset('/javascripts/showPageMap.js') %>" defer></script>

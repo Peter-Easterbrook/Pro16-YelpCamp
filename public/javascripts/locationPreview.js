@@ -34,7 +34,6 @@
         style: 'mapbox://styles/mapbox/outdoors-v12',
         center: [lng, lat],
         zoom,
-        language: document.documentElement.lang,
         interactive: false,
       });
       marker = new mapboxgl.Marker({ color: '#1f242d' }).setLngLat([lng, lat]).addTo(map);

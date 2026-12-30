@@ -1,7 +1,7 @@
 <% const here = (path) => (currentPath === path ? 'aria-current="page"' : ''); %>
 <header class="cp-header">
   <div class="cp-wrap cp-wrap--wide cp-header__bar">
-    <a class="cp-logo" href="/"><img src="/images/logo-on-blue.svg" alt="Campingplatz-portal" width="320" height="46" /></a>
+    <a class="cp-logo" href="/"><img src="<%= asset('/images/logo-on-blue.svg') %>" alt="Campingplatz-portal" width="320" height="46" /></a>
     <nav class="cp-nav collapse" id="main-nav" aria-label="<%= t('nav.main') %>">
       <a href="/campgrounds" <%- here('/campgrounds') %>><%= t('nav.camps') %></a>
       <a href="/about" <%- here('/about') %>><%= t('nav.about') %></a>
