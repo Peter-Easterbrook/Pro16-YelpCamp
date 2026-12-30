@@ -6,6 +6,8 @@ try {
     style: 'mapbox://styles/mapbox/outdoors-v12',
     center: campground.coordinates, // [lng, lat]
     zoom: 10,
+    language: campground.lang,
+    locale: campground.controls,
     cooperativeGestures: true, // so the page can still be scrolled past the map
   });
   map.addControl(new mapboxgl.NavigationControl());

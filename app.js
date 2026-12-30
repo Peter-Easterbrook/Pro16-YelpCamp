@@ -52,7 +52,20 @@ app.use((req, res, next) => {
 app.locals.FACILITIES = FACILITIES;
 app.locals.PITCHES = PITCHES;
 
-app.use(express.static(path.join(__dirname, 'public')));
+// Styles and scripts get the release in their address, so browsers can keep
+// them without asking again on every page and still fetch each new release.
+// Locally they are always asked for again.
+const release = process.env.RENDER_GIT_COMMIT?.slice(0, 8) ?? Date.now().toString(36);
+app.locals.asset = (file) => (process.env.NODE_ENV === 'production' ? `${file}?v=${release}` : file);
+
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    setHeaders: (res, file) => {
+      if (res.req.query.v) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (/\.(woff2|svg|png)$/.test(file)) res.set('Cache-Control', 'public, max-age=86400');
+    },
+  }),
+);
 app.use(i18n);
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride('_method'));

@@ -3,6 +3,6 @@
 <script type="application/json" id="globe-data"><%- json(features) %></script>
 <script>
   const mapToken = '<%= process.env.MAPBOX_PUBLIC_TOKEN %>';
-  const globeText = <%- json({ locale: lang === 'de' ? 'de-DE' : 'en-GB', night: t('common.night'), noPrice: t('common.noPrice'), open: t('map.open'), failed: t('map.failed') }) %>;
+  const globeText = <%- json({ lang, controls: mapControls(), filtered: Boolean(locals.query && (query.q || query.fac.length || query.price || query.rating)), locale: lang === 'de' ? 'de-DE' : 'en-GB', night: t('common.night'), noPrice: t('common.noPrice'), open: t('map.open'), failed: t('map.failed') }) %>;
 </script>
-<script src="/javascripts/globe.js"></script>
+<script src="<%= asset('/javascripts/globe.js') %>" defer></script>

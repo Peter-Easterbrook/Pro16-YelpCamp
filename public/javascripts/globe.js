@@ -51,6 +51,20 @@
     }
   };
 
+  const intro = container.classList.contains('cp-globe--home');
+  const startView = () => ({ center: [12, 30], zoom: container.offsetWidth < 500 ? 0.6 : 1.5 });
+
+  // Turns to the campgrounds found. Results from all over the world don't fit
+  // on one side of the globe, so those get the usual view.
+  const showAll = () => {
+    const points = features.map((f) => f.geometry.coordinates);
+    if (!points.length) return;
+    const lngs = points.map(([lng]) => lng);
+    if (Math.max(...lngs) - Math.min(...lngs) > 100) return map.easeTo(startView());
+    const bounds = points.reduce((box, point) => box.extend(point), new mapboxgl.LngLatBounds());
+    map.fitBounds(bounds, { padding: 70, maxZoom: 6 });
+  };
+
   const addCampgrounds = () => {
     map.addSource('campgrounds', {
       type: 'geojson',
@@ -80,7 +94,7 @@
       filter: ['has', 'point_count'],
       layout: {
         'text-field': '{point_count_abbreviated}',
-        'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
+        'text-font': ['DIN Offc Pro Regular', 'Arial Unicode MS Regular'],
         'text-size': 13,
         'text-allow-overlap': true,
       },
@@ -107,7 +121,7 @@
       filter: ['!', ['has', 'point_count']],
       layout: {
         'text-field': ['get', 'label'],
-        'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
+        'text-font': ['DIN Offc Pro Regular', 'Arial Unicode MS Regular'],
         'text-size': 14,
         'text-anchor': 'bottom',
         'text-offset': [0, -0.7],
@@ -164,8 +178,10 @@
         container,
         style: 'mapbox://styles/mapbox/light-v11',
         projection: 'globe',
-        center: [12, 30],
-        zoom: container.offsetWidth < 500 ? 0.6 : 1.5,
+        ...startView(),
+        ...(intro && { center: [-75, 15] }),
+        language: globeText.lang, // place names on the map
+        locale: globeText.controls,
         cooperativeGestures: true, // so the page can still be scrolled past the globe
       });
     } catch {
@@ -176,7 +192,13 @@
     map.on('style.load', () => {
       map.setFog({ 'space-color': '#dcefff', 'star-intensity': 0 });
     });
-    map.on('load', addCampgrounds);
+    map.on('load', () => {
+      addCampgrounds();
+      // One short turn as a welcome. Touching the globe ends it, and Mapbox
+      // skips it for visitors who prefer reduced motion.
+      if (intro) map.easeTo({ ...startView(), duration: 4500 });
+      else if (globeText.filtered) showAll();
+    });
   };
 
   window.campGlobe = {
@@ -184,7 +206,10 @@
     update: (list) => {
       features = list;
       popup?.remove();
-      map?.getSource('campgrounds')?.setData(collection());
+      const source = map?.getSource('campgrounds');
+      if (!source) return;
+      source.setData(collection());
+      showAll();
     },
   };
   start();

@@ -66,7 +66,7 @@
 
 <div class="cp-wrap cp-wrap--wide cp-stack" style="padding-block: 1.5rem 4rem">
   <div class="cp-line cp-between">
-    <p id="list-count" class="fw-semibold" role="status"><%= total === 1 ? t('list.one') : t('list.many', { n: total }) %></p>
+    <p id="list-count" role="status"><%= total === 1 ? t('list.one') : t('list.many', { n: total }) %></p>
     <div class="cp-switch cp-only-mobile" id="view-switch" role="group" aria-label="<%= t('list.view') %>" hidden>
       <button type="button" data-view="list" aria-pressed="true"><%= t('list.list') %></button>
       <button type="button" data-view="globe" aria-pressed="false"><%= t('list.globe') %></button>
@@ -97,4 +97,4 @@
     </div>
   </div>
 </div>
-<script src="/javascripts/campgroundList.js"></script>
+<script src="<%= asset('/javascripts/campgroundList.js') %>" defer></script>

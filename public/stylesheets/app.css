@@ -41,7 +41,17 @@
   --cp-focus: #2f63c0;
 }
 
-/* Base */
+/* From page to page: the header stays still and the content fades over
+   (switched on in boilerplate.ejs, because it has to be known very early).
+   Browsers without this feature simply open the next page. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.18s; }
+  .cp-header { view-transition-name: header; }
+}
+
+/* Base. Design rule: no bold text. Size and font set headings apart. */
+html { scrollbar-gutter: stable; } /* short pages keep the width of long ones */
+strong, b, th { font-weight: 400; }
 body {
   --bs-body-bg: var(--cp-ivory);
   --bs-body-color: var(--cp-ink);
@@ -57,7 +67,7 @@ main { flex: 1; }
 main:focus { outline: 0; }
 h1, h2, h3 {
   font-family: Outfit, 'Segoe UI', sans-serif;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.01em;
   margin: 0;
@@ -65,7 +75,7 @@ h1, h2, h3 {
 }
 h1 { font-size: clamp(2.1rem, 4vw, 2.9rem); }
 h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
-h3 { font-size: 1.4rem; }
+h3 { font-size: 1.5rem; }
 p { margin: 0; }
 :focus-visible { outline: 3px solid var(--cp-focus); outline-offset: 2px; }
 [hidden] { display: none !important; }
@@ -94,8 +104,9 @@ p { margin: 0; }
 .cp-btn {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 3rem; padding: 0 1.375rem; border: 2px solid var(--cp-ink); border-radius: 0.75rem;
-  background: var(--cp-ink); color: var(--cp-ivory); font: 600 1rem Inter, sans-serif; text-decoration: none; cursor: pointer;
+  background: var(--cp-ink); color: var(--cp-ivory); font: 400 1rem Inter, sans-serif; text-decoration: none; cursor: pointer;
 }
+.cp-btn, .cp-nav a, .cp-switch a, .cp-switch button, .cp-chip span, .cp-card { transition: background-color 0.2s ease-out, color 0.2s ease-out, border-color 0.2s ease-out; }
 .cp-btn:hover { background: var(--cp-ink-soft); color: var(--cp-ivory); }
 .cp-btn--line { background: transparent; color: var(--cp-ink); }
 .cp-btn--line:hover { background: var(--cp-sky-light); color: var(--cp-ink); }
@@ -107,7 +118,7 @@ p { margin: 0; }
 .cp-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .cp-chip span {
   display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--cp-field);
-  border-radius: 1.375rem; background: #fff; font-weight: 500; font-size: 0.9375rem;
+  border-radius: 1.375rem; background: #fff; font-weight: 400; font-size: 0.9375rem;
 }
 .cp-chip input:hover + span { background: var(--cp-sky-pale); }
 .cp-chip input:checked + span { background: var(--cp-ink); border-color: var(--cp-ink); color: var(--cp-ivory); }
@@ -119,13 +130,13 @@ p { margin: 0; }
 .cp-header__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; min-height: 5rem; }
 .cp-logo img { display: block; height: 2.875rem; width: auto; }
 .cp-nav { flex: 1; white-space: nowrap; }
-.cp-nav a { padding: 0.65rem 0.875rem; border-radius: 0.625rem; color: var(--cp-ink); font-weight: 500; font-size: 1rem; text-decoration: none; }
+.cp-nav a { padding: 0.65rem 0.875rem; border-radius: 0.625rem; color: var(--cp-ink); font-weight: 400; font-size: 1rem; text-decoration: none; }
 .cp-nav a:hover { background: var(--cp-sky-light); }
 .cp-nav a[aria-current] { background: var(--cp-ivory); }
 .cp-switch { display: flex; border: 2px solid var(--cp-ink); border-radius: 0.75rem; overflow: hidden; }
 .cp-switch a, .cp-switch button {
   display: grid; place-items: center; min-width: 2.875rem; min-height: 2.75rem; padding: 0 0.75rem; border: 0;
-  background: transparent; color: var(--cp-ink); font-weight: 600; font-size: 0.9375rem; text-decoration: none;
+  background: transparent; color: var(--cp-ink); font-weight: 400; font-size: 0.9375rem; text-decoration: none;
 }
 .cp-switch a:not([aria-current]):hover, .cp-switch button:not([aria-pressed='true']):hover { background: var(--cp-sky-light); }
 .cp-switch [aria-current], .cp-switch [aria-pressed='true'] { background: var(--cp-ink); color: var(--cp-ivory); }
@@ -148,21 +159,21 @@ p { margin: 0; }
 
 /* Footer. The studio link moves the way it does on recipes.onestepweb.dev:
    the logo grows a little on hover, quickly in and slowly out. */
-.cp-footer { background: var(--cp-ink); color: var(--cp-ivory); }
+.cp-footer { background: var(--cp-ink); color: var(--cp-ivory); font-size: 0.875rem; }
 .cp-footer__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.25rem 2rem; padding-block: 1.75rem; }
-.cp-footer__logo { height: 2.75rem; width: auto; max-width: 100%; }
-.cp-studio { display: flex; align-items: center; gap: 0.75rem; max-width: 14.5rem; line-height: 1.3; color: inherit; text-decoration: none; }
+.cp-footer__logo { height: 2.25rem; width: auto; max-width: 100%; }
+.cp-studio { display: flex; align-items: center; gap: 0.75rem; max-width: 12.5rem; line-height: 1.35; color: inherit; text-decoration: none; }
 .cp-studio img { flex: none; border-radius: 50%; transition: transform 0.5s ease-in-out; }
 .cp-studio:hover { color: var(--cp-sky); }
 .cp-studio:hover img { transform: scale(1.06); transition: transform 0.2s ease-out; }
 
 /* Messages */
-.cp-flash { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: var(--cp-sky-pale); border-left: 0.375rem solid var(--cp-ink); font-weight: 500; }
+.cp-flash { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: 1rem; margin-block: 1.25rem; padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: var(--cp-sky-pale); border-left: 0.375rem solid var(--cp-ink); font-weight: 400; }
 .cp-flash--error { background: #fbe9e7; border-color: var(--cp-error); }
 
 /* Forms */
 .cp-field { display: grid; gap: 0.375rem; align-content: start; }
-.cp-field > label, .cp-legend { font-weight: 600; font-size: 1.0625rem; margin: 0; padding: 0; float: none; }
+.cp-field > label, .cp-legend { font-weight: 400; font-size: 1.0625rem; margin: 0; padding: 0; float: none; }
 .cp-legend { margin-bottom: 0.6rem; }
 .cp-input {
   width: 100%; min-height: 3rem; padding: 0.7rem 0.875rem; border: 1.5px solid var(--cp-field); border-radius: 0.75rem;
@@ -175,7 +186,7 @@ select.cp-input {
 }
 .cp-input[aria-invalid='true'] { border: 2px solid var(--cp-error); }
 .cp-range { width: 100%; height: 3rem; accent-color: var(--cp-ink); }
-.cp-error { color: var(--cp-error); font-weight: 500; font-size: 0.9375rem; }
+.cp-error { color: var(--cp-error); font-weight: 400; font-size: 0.9375rem; }
 .cp-panel { background: #fff; border: 1px solid var(--cp-line); border-radius: 1.25rem; padding: clamp(1.125rem, 3vw, 2rem); }
 .cp-panel--sky { background: var(--cp-sky-pale); border: 0; }
 .cp-form { max-width: 48rem; }
@@ -201,9 +212,9 @@ select.cp-input {
 .cp-card__title a { text-decoration: none; }
 .cp-card__title a::after { content: ''; position: absolute; inset: 0; border-radius: 1rem; } /* whole card is the link */
 .cp-card__title a:hover { text-decoration: underline; }
-.cp-price { font: 600 1.4rem Outfit, 'Segoe UI', sans-serif; }
+.cp-price { font: 400 1.4rem Outfit, 'Segoe UI', sans-serif; }
 .cp-price small { font: 400 0.9375rem Inter, sans-serif; color: var(--cp-muted); }
-.cp-rating { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; white-space: nowrap; }
+.cp-rating { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 400; white-space: nowrap; }
 .cp-rating svg { width: 1.125rem; height: 1.125rem; flex: none; fill: var(--cp-ink); }
 .cp-rating small { font-weight: 400; font-size: 0.9375rem; color: var(--cp-muted); }
 
@@ -226,7 +237,7 @@ select.cp-input {
 .cp-map { height: 20rem; border-radius: 1.25rem; overflow: hidden; background: var(--cp-globe); }
 .cp-map-failed { height: 100%; display: grid; place-items: center; padding: 2rem; text-align: center; }
 .mapboxgl-popup-content { padding: 0.9rem 2.2rem 0.9rem 1rem; border-radius: 0.75rem; font: 400 0.9375rem/1.45 Inter, sans-serif; color: var(--cp-ink); }
-.mapboxgl-popup-content strong { font: 600 1.1rem Outfit, sans-serif; }
+.mapboxgl-popup-content strong { font: 400 1.1rem Outfit, sans-serif; }
 .mapboxgl-popup-close-button { width: 2rem; height: 2rem; font-size: 1.3rem; }
 
 /* Campground page */
@@ -238,7 +249,7 @@ select.cp-input {
 .cp-prose { white-space: pre-line; overflow-wrap: break-word; }
 .cp-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); margin: 0; }
 .cp-facts dt, .cp-facts dd { margin: 0; padding-block: 0.75rem; border-bottom: 1px solid var(--cp-line); overflow-wrap: break-word; }
-.cp-facts dt { font-weight: 600; padding-right: 1rem; }
+.cp-facts dt { font-weight: 400; padding-right: 1rem; }
 .cp-review { display: grid; gap: 0.4rem; padding-top: 1.1rem; border-top: 1px solid var(--cp-line); }
 .cp-thumbs { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .cp-thumbs img { width: 8rem; height: 6rem; object-fit: cover; border-radius: 0.75rem; }
